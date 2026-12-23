@@ -2,8 +2,8 @@
 
 ## Status and approval gates
 
-- [x] 0. Inspect both repositories, verify the baseline and document the design. Await Anoop's approval here.
-- [ ] 1. Measure three OCR engines in Chromium. Report first and revised results and stop for selection.
+- [x] 0. Inspect both repositories, verify the baseline and document the design.
+- [x] 1. [Benchmark results](bench/README.md). Official PaddleOCR passed 4 of 7 media clips. Await approval before Phase 2.
 - [ ] 2. Sync the engine and build the working path. Show Playwright results and a short screen capture. Stop.
 - [ ] 3. Finish the accessible interface. Show captures at 1440, 1024 and 390 px and measured latency. Stop.
 - [ ] 4. Build the scorer and recording guide, seal the split, evaluate once and show every outcome. Stop.
@@ -12,7 +12,7 @@
 
 Both existing sibling checkouts were clean and equal to fetched origin/main before branching.
 Full app baseline `5602436cf92d2d0f4ea20f2f1916ca08aaaf7c38`. Demo baseline `163ddba1c34d6d8a521dda81533ea0c78006d88d`.
-Phase 0 checks passed on this Mac, including 170 of 170 full-app tests and the demo JS syntax check. GitHub reports both repositories public. No browser OCR scores exist yet.
+Phase 0 checks passed on this Mac, including 170 of 170 full-app tests and the demo JS syntax check. GitHub reports both repositories public.
 
 ## Evidence before interface work
 

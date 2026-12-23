@@ -1,0 +1,172 @@
+{
+  "bench/bridge.py": {
+    "group": "common",
+    "bytes": 1230,
+    "sha256": "8e95821264c5e2664cb704632946db86dd19222e458406ee1c71acf1d6408abf"
+  },
+  "bench/ocr.js": {
+    "group": "both Paddle",
+    "bytes": 1706,
+    "sha256": "32e96a90d7271359e832381f5b0fe1de85dac4a0c305b67456bfacda681e0b01"
+  },
+  "models/PP-OCRv5_mobile_det_infer.ort": {
+    "group": "ppu",
+    "bytes": 4896928,
+    "sha256": "30acfc4e21f2a23669d01a75aaeb92190f96874613108a0f7086bed264420abc"
+  },
+  "models/PP-OCRv6_tiny_det_onnx_infer.tar": {
+    "group": "official",
+    "bytes": 1792000,
+    "sha256": "ff6ab415b0a6e0c488550f2fb5d5046f1719848df220b2dc21b56402a65bc05d"
+  },
+  "models/PP-OCRv6_tiny_rec_onnx_infer.tar": {
+    "group": "official",
+    "bytes": 4526080,
+    "sha256": "1e13b22717b1edd89d4cde4fda272b6c17d5b505c97c2baea99da1a3a2d54b29"
+  },
+  "models/en_PP-OCRv5_mobile_rec_infer.ort": {
+    "group": "ppu",
+    "bytes": 7962368,
+    "sha256": "74ff9e508379375b5149a3c7764221fa9ba7680b7e2f2e458f26b7c7993a89b0"
+  },
+  "models/ppocrv5_en_dict.txt": {
+    "group": "ppu",
+    "bytes": 1417,
+    "sha256": "c60d46e9e01d500ed6388fe8681051eac9cf6692e0d57238315be171927a0a1b"
+  },
+  "node_modules/@paddleocr/paddleocr-js/dist/assets/worker-entry-C9UNuyOJ.js": {
+    "group": "official",
+    "bytes": 11341486,
+    "sha256": "477db3f009c118823a5f9ebe15f1e96c1c464165715ba28a9884290f61addf52"
+  },
+  "node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz": {
+    "group": "tess",
+    "bytes": 2952873,
+    "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+  },
+  "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs": {
+    "group": "both Paddle",
+    "bytes": 47250,
+    "sha256": "7838b4b2e77d6f1a739cd0de800e7f18a089328b365e6af4d416a88a94fd7fd3"
+  },
+  "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm": {
+    "group": "both Paddle",
+    "bytes": 29520971,
+    "sha256": "5ab8361783822d02a57d1e97cf2514bceb451a628f2b29ae0d7b6e618201ff8f"
+  },
+  "node_modules/pyodide/pyodide-lock.json": {
+    "group": "common",
+    "bytes": 119077,
+    "sha256": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
+  },
+  "node_modules/pyodide/pyodide.asm.mjs": {
+    "group": "common",
+    "bytes": 1250259,
+    "sha256": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972"
+  },
+  "node_modules/pyodide/pyodide.asm.wasm": {
+    "group": "common",
+    "bytes": 9597892,
+    "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329"
+  },
+  "node_modules/pyodide/pyodide.mjs": {
+    "group": "common",
+    "bytes": 17758,
+    "sha256": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70"
+  },
+  "node_modules/pyodide/python_stdlib.zip": {
+    "group": "common",
+    "bytes": 2545550,
+    "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+  },
+  "node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js": {
+    "group": "tess",
+    "bytes": 3905767,
+    "sha256": "861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3"
+  },
+  "node_modules/tesseract.js/dist/tesseract.min.js": {
+    "group": "tess",
+    "bytes": 62961,
+    "sha256": "000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e"
+  },
+  "node_modules/tesseract.js/dist/worker.min.js": {
+    "group": "tess",
+    "bytes": 111307,
+    "sha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d"
+  },
+  "official.mjs": {
+    "group": "official",
+    "bytes": 11437105,
+    "sha256": "8be67e604576abcaf010c2a4609a1ef7479af8a4666ed7720486d2512a479607"
+  },
+  "ppu.mjs": {
+    "group": "ppu",
+    "bytes": 735957,
+    "sha256": "829f6a13ff1cb49bb48dd57c09934ab440d63330c14838855b6727c4f532ac33"
+  },
+  "stage/unsheet/__init__.py": {
+    "group": "common",
+    "bytes": 42,
+    "sha256": "5c9c9782dc2511ebd9a33a135cf7e0558ae1dbb477d8f9db31e5d936382806d2"
+  },
+  "stage/unsheet/engine.py": {
+    "group": "common",
+    "bytes": 56380,
+    "sha256": "5b2524fb52543b097e23e286cdd43ecfc3ea0e463951bb40a67e26d3883039f5"
+  },
+  "stage/unsheet/excel_evidence.py": {
+    "group": "common",
+    "bytes": 16118,
+    "sha256": "bb2e43835cdffe453b4804fb8f3dbdd1b89905faa9e644ddc88557263d4b25f4"
+  },
+  "stage/unsheet/formulas.py": {
+    "group": "common",
+    "bytes": 10094,
+    "sha256": "5e818edf57642919e6deadd9302fdf7252e07b1d668b12ae8d617931bdb87eb4"
+  },
+  "stage/unsheet/guided.py": {
+    "group": "common",
+    "bytes": 4876,
+    "sha256": "6c45884ca4505426624d785a23300d512edae3470a5839190cb3275cf8d744cb"
+  },
+  "stage/unsheet/intake.py": {
+    "group": "common",
+    "bytes": 16237,
+    "sha256": "aac0f2d4120252b3257117e85d684d12e5d508e114097b151ed9b092ff99e3f9"
+  },
+  "stage/unsheet/local_vision.py": {
+    "group": "common",
+    "bytes": 40275,
+    "sha256": "3faf55d8f67c8814bc9c7b7c6e39d8a81283b3098d3ff296b72c22e05fa0384c"
+  },
+  "stage/unsheet/lookups.py": {
+    "group": "common",
+    "bytes": 9953,
+    "sha256": "f9701e1ecabd2327971dca2c21497bb0b36da2acbedd99d93570964b8594a24f"
+  },
+  "stage/unsheet/mac_vision.py": {
+    "group": "common",
+    "bytes": 2816,
+    "sha256": "45f3dfba176ecc078940033f0e6ba0f83076c83538c52b51914fe4d0fdf9591b"
+  },
+  "stage/unsheet/macro_evidence.py": {
+    "group": "common",
+    "bytes": 25786,
+    "sha256": "53ebb806419b9c34f520a7f4dc808b3ec99b8ef9b0b42f0aa1a5c1077461171c"
+  },
+  "stage/unsheet/pivot_evidence.py": {
+    "group": "common",
+    "bytes": 15237,
+    "sha256": "65ce60d513315a49142abb137fbae142eba059215880e1841d5a55fa34860df9"
+  },
+  "stage/unsheet/providers.py": {
+    "group": "common",
+    "bytes": 14621,
+    "sha256": "790a0710ae7232cf5275b902eb561828b12b9f4efc0c37a2fc070e1fbd41c859"
+  },
+  "stage/web/frames.js": {
+    "group": "common",
+    "bytes": 8289,
+    "sha256": "db08276d40f6b7f873a2ee4b5e8a1cd5d09291a0cb37ee454faa22c4b78b05f8"
+  }
+}

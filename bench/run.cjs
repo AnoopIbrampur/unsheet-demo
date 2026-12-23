@@ -42,7 +42,7 @@ try{
  const dir='raw-'+engine;fs.mkdirSync(dir,{recursive:true});
  if(process.argv.includes('--score')){
  await require('./score.js')(p,engine,dir,fs,mem);
- fs.writeFileSync(engine+'-peak.json',JSON.stringify({base,peak,version:b.version()}));return
+ fs.writeFileSync(engine+(process.argv.includes('--fixed')?'-fixed':'')+'-peak.json',JSON.stringify({base,peak,version:b.version()}));return
  }
  for(const task of tasks){if(process.argv.includes('--media') && typeof task.id==='number')continue;
  for(const [i,f] of task.frames.entries()){

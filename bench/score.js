@@ -30,7 +30,21 @@ async function score(p,engine,dir,fs,mem){
  out.ms=Date.now()-start;fs.writeFileSync(path,JSON.stringify(out))
  }
  const raw=JSON.parse(fs.readFileSync(path));
- const start=performance.now();cache[key]=adapt(raw,fixed);
+ let start=performance.now();
+ let alternate=[];
+ if(fixed&&!zoom&&adapt(raw,false).some(adapt.ambiguous)){
+ const file=dir+'/'+id+'-'+prefix+key+'z.json';
+ if(!fs.existsSync(file)){
+ const t=Date.now();
+ const extra=await p.evaluate(arg=>read(arg),{...frames[index],zoom:true});
+ extra.ms=Date.now()-t;fs.writeFileSync(file,JSON.stringify(extra));
+ }
+ const extra=JSON.parse(fs.readFileSync(file));
+ alternate=adapt(extra,false);
+ calls.push(prefix+key+'z');
+ raw.ms+=extra.ms;start=performance.now();
+ }
+ cache[key]=adapt(raw,fixed,alternate);
  const ms=raw.ms+performance.now()-start;
  if(zoom)times[index]+=ms;else times.push(ms);
  calls.push(prefix+key)
