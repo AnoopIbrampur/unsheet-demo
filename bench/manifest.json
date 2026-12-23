@@ -1,0 +1,18 @@
+{
+  "commit": "5602436cf92d2d0f4ea20f2f1916ca08aaaf7c38",
+  "files": {
+    "unsheet/__init__.py": "5c9c9782dc2511ebd9a33a135cf7e0558ae1dbb477d8f9db31e5d936382806d2",
+    "unsheet/engine.py": "5b2524fb52543b097e23e286cdd43ecfc3ea0e463951bb40a67e26d3883039f5",
+    "unsheet/providers.py": "790a0710ae7232cf5275b902eb561828b12b9f4efc0c37a2fc070e1fbd41c859",
+    "unsheet/guided.py": "6c45884ca4505426624d785a23300d512edae3470a5839190cb3275cf8d744cb",
+    "unsheet/intake.py": "aac0f2d4120252b3257117e85d684d12e5d508e114097b151ed9b092ff99e3f9",
+    "unsheet/excel_evidence.py": "bb2e43835cdffe453b4804fb8f3dbdd1b89905faa9e644ddc88557263d4b25f4",
+    "unsheet/pivot_evidence.py": "65ce60d513315a49142abb137fbae142eba059215880e1841d5a55fa34860df9",
+    "unsheet/macro_evidence.py": "53ebb806419b9c34f520a7f4dc808b3ec99b8ef9b0b42f0aa1a5c1077461171c",
+    "unsheet/lookups.py": "f9701e1ecabd2327971dca2c21497bb0b36da2acbedd99d93570964b8594a24f",
+    "unsheet/formulas.py": "5e818edf57642919e6deadd9302fdf7252e07b1d668b12ae8d617931bdb87eb4",
+    "unsheet/local_vision.py": "3faf55d8f67c8814bc9c7b7c6e39d8a81283b3098d3ff296b72c22e05fa0384c",
+    "unsheet/mac_vision.py": "45f3dfba176ecc078940033f0e6ba0f83076c83538c52b51914fe4d0fdf9591b",
+    "web/frames.js": "db08276d40f6b7f873a2ee4b5e8a1cd5d09291a0cb37ee454faa22c4b78b05f8"
+  }
+}
