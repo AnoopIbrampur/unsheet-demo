@@ -1,0 +1,56 @@
+# Unsheet browser reader
+
+## Status and approval gates
+
+- [x] 0. Inspect both repositories, verify the baseline and document the design. Await Anoop's approval here.
+- [ ] 1. Measure three OCR engines in Chromium. Report first and revised results and stop for selection.
+- [ ] 2. Sync the engine and build the working path. Show Playwright results and a short screen capture. Stop.
+- [ ] 3. Finish the accessible interface. Show captures at 1440, 1024 and 390 px and measured latency. Stop.
+- [ ] 4. Build the scorer and recording guide, seal the split, evaluate once and show every outcome. Stop.
+- [ ] 5. Update documentation, site claims, CI and portfolio draft. Ask before merging or deploying.
+- [ ] After explicit release approval, verify the deployed URL in a fresh browser profile.
+
+Both existing sibling checkouts were clean and equal to fetched origin/main before branching.
+Full app baseline `5602436cf92d2d0f4ea20f2f1916ca08aaaf7c38`. Demo baseline `163ddba1c34d6d8a521dda81533ea0c78006d88d`.
+Phase 0 checks passed on this Mac, including 170 of 170 full-app tests and the demo JS syntax check. GitHub reports both repositories public. No browser OCR scores exist yet.
+
+## Evidence before interface work
+
+Run the current stable releases of `@paddleocr/paddleocr-js`, `ppu-paddle-ocr` with `onnxruntime-web`, and `tesseract.js` via Playwright in real Chromium. Record exact package, runtime and model versions, language, configuration, machine and browser. Verify redistribution rights separately for each library, model, runtime and dependency before vendoring. Neither repository declares a general license. Document the owner's authorization for the shared first-party files separately from third-party notices.
+
+Use the Phase 1 harness to stage byte-identical Git blobs from the pinned full app with a script and manifest. Promote that script to scripts/sync-engine in Phase 2. Reuse tests/browser/benchmark.cjs with FFmpeg for both the 108 standard and 42 dark-panel simulations. Its existing runner streams frames to native Python. Feed the identical sampled JPEGs to each browser worker and call the shared review path in Pyodide instead. Preserve sampling times. Never expose truth to OCR, interpretation or execution. Perfect-transcript parity is a control only.
+
+| Development recording | Inputs in examples/datasets | Reference in examples/expected_outputs |
+|---|---|---|
+| sales-recording | recording.csv | recording.csv |
+| formula-recording | formula.csv | formula.csv |
+| excel-recording | formula.csv | excel.csv |
+| complex-recording | formula.csv | complex.csv |
+| advanced-recording | advanced.csv and Rates = territories.csv | advanced.csv |
+| tiers-recording | tiers.csv and Rates = thresholds.csv | tiers.csv |
+| stock-recording | stock.csv | stock.csv |
+| excel-filter fixture | formula.csv | inline in smoke.cjs --wide |
+| freight fixture | inline in smoke.cjs --freight including Fees | inline in the same test |
+
+Exclude unsheet-tour. Freeze labeled action text, time windows and expected steps for the nine clips before scoring. Use the generator's existing screen labels for the 150. Preserve raw boxes, transcripts, steps, warnings, errors, outputs and configuration for every development run. Score exact action text per expected screen, exact ordered output, incorrect drafts and no draft separately. Count crashes, unsupported engines and timeouts explicitly. Inspect formula punctuation, quotes, absolute references, O/0, l/1 and S/5. Report median and p95 OCR time per frame including retries, cold download bytes, warm timing and peak memory with method and limitations. Measure process memory externally if browser memory APIs need isolation. Keep original and revised scores side by side, with denominators for each set. Only adapt box geometry, grouping or confidence calibration using development material. No changes to Python thresholds.
+
+Recommend an engine only after comparing results. If none reaches 4 of 7 media outputs without edits, report that and discuss alternatives such as a user-selected crop or assisted transcription. Stop even if the gate passes.
+
+## Runtime design
+
+1. Keep the first visit static and light. Show the measured download size before starting. Resolve URLs relative to the project subpath. Load two same-origin workers only after the visitor starts. Pin Pyodide 314.0.8 as the starting control and test browser compatibility. Self-host runtime, standard library, models, WASM and code with SHA-256 manifests and license notices. Enforce files below 100 MB. Require single-threaded WASM without SharedArrayBuffer, COOP, COEP or JSPI. Optional WebGPU must fall back cleanly.
+2. Use the unchanged web/frames.js in the browser with fast=true. It requires DOM video and canvas APIs. Decode MP4 or MOV via object URLs, check duration and size first, and report unsupported codecs. Keep the existing 192-probe, 24-frame path, JPEG and payload bounds. Keep uploads and readings in volatile memory. Release object URLs, transfer buffers, limit previews and discard stale jobs.
+3. ocr.worker.js decodes each JPEG, runs inference and emits actual progress. Convert polygons to top-left normalized x/y/w/h, text and confidence in [0,1]. Invert padding, crops and resize transforms. Preserve punctuation and distinguish grid cells from dialog lines. Supply second only from genuine alternate recognition. Test splits, merges, dark themes, tiny formulas, edge boxes and the 1.5× enlarged path.
+4. reader.worker.js loads only the required shared Python modules, including transitive imports such as guided. Use intake.parse and validate aggregate input size. Keep the 20 MiB file, 100,000 row, 250 column and one million cell limits, plus archive guards. Support explicit ordered roles and named lookup sheets. Use the 60 MiB and ten-minute video caps. Treat all OCR and file values as untrusted data. Use fixed bridge code, text nodes and intake.csv_bytes. Never evaluate file text, spreadsheet macros or VBA.
+5. Cache all normal readings by job, image identity and scale before calling local_vision.review with duration, ordered frames and mac_vision.MODEL. Patch mac_vision.reader with a context manager yielding a synchronous cache lookup. On a miss raise NeedOCR(BaseException). Have the bridge expose a typed miss to JS, which requests that pass from the OCR worker, caches it and restarts review. Cap retries at one per missing frame/scale pair. Reject duplicate misses and invalid keys. Direct tests cover cache hits, enlarged misses, lock release, retry exhaustion, errors and cancellation.
+6. Follow workspace.js for gap_times. On an incomplete full scan requesting gaps, sample up to three additional times within the 24-frame budget, review those separately, merge in time order and call propose once. Preserve originals and disclose failed rescans. A manual edit invalidates the previous draft and comparison. Rebuild with propose alone. Run engine.execute only on an accepted workflow, then rerun that unchanged workflow on compatible fresh inputs. Keep verification distinct from execution.
+7. The native model constant selects the box path but produces Apple Vision wording. Render neutral browser OCR status from structured results. Exclude Qwen and remote providers. Observations can span frames, emit zero or several steps, or merge repeats. Trace accepted preview batches in the bridge and reconcile them against workflow.steps and observation intervals, including multi-level sorts, macro fragments and linked pivot settings. Never zip by index. Preserve raw text and timestamps, distinguish edits and reject ambiguous attribution. Test each mapping.
+8. Use per-stage deadlines, cancellation by worker termination, job IDs and bounded recovery. Isolate the DOM sampler in a disposable same-origin context if needed for cancellation. Allow only same-origin connections and workers, same-origin scripts with wasm-unsafe-eval, and same-origin or blob media. Retain other restrictions. Use canvas thumbnails. Document and test any further CSP change. Verify all browser and worker requests, redirects and methods in a fresh profile. Fail on outside origins or input-dependent network payloads, including same-origin uploads.
+
+## Product and evaluation
+
+Prove sample-to-output parity, a video swap producing different steps, correction and rebuild, and zero external requests before polish. Offer two or three successful clips plus personal MP4/MOV and CSV/XLSX. Show video, frame strip, recognized text, elapsed time, uncertainty, highlighted provenance, editable readings, output, CSV and second-file rerun. Provide keyboard navigation, focus, accessible status, reduced motion and specific decode, missing text, unsupported operation and schema errors. Measure the under-60-second warm target and responsiveness. Keep unsupported-device presets separate and label them “Preset example, no recording is read”. No automatic fallback.
+
+In Phase 4 supply REAL_RECORDINGS.md and test scoring on existing material while waiting. Only Anoop's 20 privacy-safe Excel captures with Excel-saved outputs and step lists qualify. Before inspecting results, commit hashes and a reproducible seeded random split of 8 development and 12 sealed tests. Tune on only the 8 and earlier development sets. Freeze code, model, settings, scoring and warnings policy. Run the 12 once, retaining every raw result and failure. Score unedited outputs and normalized ordered steps independently, human-assisted results and edit counts separately, silent wrong outputs and refusals. Preserve the raw pass before any human correction. Report all counts out of 12, including failures. After subsequent fixes retire the set to development and require fresh tests for new claims.
+
+Phase 5 updates README, page explanations, results links, browser versus Mac distinctions, upstream DECISIONS and KNOWN_LIMITATIONS, CI and an unpublished portfolio draft. Release requires a separate explicit decision. Keep real evidence, failure disclosure and truthful wording ahead of polish, rerun convenience and operation breadth.
