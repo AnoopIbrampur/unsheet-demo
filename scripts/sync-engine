@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Sync tracked sources and sample data from the sibling app."""
+from pathlib import Path
+import subprocess, hashlib, json, sys
+
+root = Path(__file__).resolve().parents[1]
+def git(*args):
+    return subprocess.check_output(['git', '-C', root.parent/'unsheet', *args])
+
+rev = git('rev-parse', sys.argv[1] if len(sys.argv)>1 else 'HEAD').decode().strip()
+paths = {'engine/'+name:name for name in json.loads((root/'bench/manifest.json').read_text())['files']}
+for clip in ('formula','excel'):
+    paths[f'samples/{clip}.mp4'] = f'docs/media/{clip}-recording.mp4'
+paths['samples/formula.csv'] = 'examples/datasets/formula.csv'
+files = {}
+for name, source in paths.items():
+    data = git('show', rev+':'+source)
+    target = root/name
+    target.parent.mkdir(exist_ok=True, parents=True)
+    target.write_bytes(data)
+    files[name] = dict(source=source, sha256=hashlib.sha256(data).hexdigest())
+(root/'engine/manifest.json').write_text(json.dumps(dict(commit=rev, files=files),indent=2)+'\n')

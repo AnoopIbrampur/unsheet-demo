@@ -1,0 +1,13 @@
+{
+  "vendor/PP-OCRv6_tiny_det_onnx_infer.tar": "ff6ab415b0a6e0c488550f2fb5d5046f1719848df220b2dc21b56402a65bc05d",
+  "vendor/PP-OCRv6_tiny_rec_onnx_infer.tar": "1e13b22717b1edd89d4cde4fda272b6c17d5b505c97c2baea99da1a3a2d54b29",
+  "vendor/worker-entry-C9UNuyOJ.js": "477db3f009c118823a5f9ebe15f1e96c1c464165715ba28a9884290f61addf52",
+  "vendor/ort-wasm-simd-threaded.jsep.mjs": "7838b4b2e77d6f1a739cd0de800e7f18a089328b365e6af4d416a88a94fd7fd3",
+  "vendor/ort-wasm-simd-threaded.jsep.wasm": "5ab8361783822d02a57d1e97cf2514bceb451a628f2b29ae0d7b6e618201ff8f",
+  "vendor/pyodide/pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010",
+  "vendor/pyodide/pyodide.asm.mjs": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
+  "vendor/pyodide/pyodide.asm.wasm": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+  "vendor/pyodide/pyodide.mjs": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
+  "vendor/pyodide/python_stdlib.zip": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
+  "vendor/official.mjs": "8be67e604576abcaf010c2a4609a1ef7479af8a4666ed7720486d2512a479607"
+}

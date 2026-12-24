@@ -1,0 +1,69 @@
+{
+  "commit": "5602436cf92d2d0f4ea20f2f1916ca08aaaf7c38",
+  "files": {
+    "engine/unsheet/__init__.py": {
+      "source": "unsheet/__init__.py",
+      "sha256": "5c9c9782dc2511ebd9a33a135cf7e0558ae1dbb477d8f9db31e5d936382806d2"
+    },
+    "engine/unsheet/engine.py": {
+      "source": "unsheet/engine.py",
+      "sha256": "5b2524fb52543b097e23e286cdd43ecfc3ea0e463951bb40a67e26d3883039f5"
+    },
+    "engine/unsheet/providers.py": {
+      "source": "unsheet/providers.py",
+      "sha256": "790a0710ae7232cf5275b902eb561828b12b9f4efc0c37a2fc070e1fbd41c859"
+    },
+    "engine/unsheet/guided.py": {
+      "source": "unsheet/guided.py",
+      "sha256": "6c45884ca4505426624d785a23300d512edae3470a5839190cb3275cf8d744cb"
+    },
+    "engine/unsheet/intake.py": {
+      "source": "unsheet/intake.py",
+      "sha256": "aac0f2d4120252b3257117e85d684d12e5d508e114097b151ed9b092ff99e3f9"
+    },
+    "engine/unsheet/excel_evidence.py": {
+      "source": "unsheet/excel_evidence.py",
+      "sha256": "bb2e43835cdffe453b4804fb8f3dbdd1b89905faa9e644ddc88557263d4b25f4"
+    },
+    "engine/unsheet/pivot_evidence.py": {
+      "source": "unsheet/pivot_evidence.py",
+      "sha256": "65ce60d513315a49142abb137fbae142eba059215880e1841d5a55fa34860df9"
+    },
+    "engine/unsheet/macro_evidence.py": {
+      "source": "unsheet/macro_evidence.py",
+      "sha256": "53ebb806419b9c34f520a7f4dc808b3ec99b8ef9b0b42f0aa1a5c1077461171c"
+    },
+    "engine/unsheet/lookups.py": {
+      "source": "unsheet/lookups.py",
+      "sha256": "f9701e1ecabd2327971dca2c21497bb0b36da2acbedd99d93570964b8594a24f"
+    },
+    "engine/unsheet/formulas.py": {
+      "source": "unsheet/formulas.py",
+      "sha256": "5e818edf57642919e6deadd9302fdf7252e07b1d668b12ae8d617931bdb87eb4"
+    },
+    "engine/unsheet/local_vision.py": {
+      "source": "unsheet/local_vision.py",
+      "sha256": "3faf55d8f67c8814bc9c7b7c6e39d8a81283b3098d3ff296b72c22e05fa0384c"
+    },
+    "engine/unsheet/mac_vision.py": {
+      "source": "unsheet/mac_vision.py",
+      "sha256": "45f3dfba176ecc078940033f0e6ba0f83076c83538c52b51914fe4d0fdf9591b"
+    },
+    "engine/web/frames.js": {
+      "source": "web/frames.js",
+      "sha256": "db08276d40f6b7f873a2ee4b5e8a1cd5d09291a0cb37ee454faa22c4b78b05f8"
+    },
+    "samples/formula.mp4": {
+      "source": "docs/media/formula-recording.mp4",
+      "sha256": "3f447f861cb9e622ccfd0c88b9f78063a27d337b346d750ba0ae03fd8d43678f"
+    },
+    "samples/excel.mp4": {
+      "source": "docs/media/excel-recording.mp4",
+      "sha256": "6f5861f3a03fa64ba763396ded4651c2b60733a4aebb70729ccb9ae09856d2ba"
+    },
+    "samples/formula.csv": {
+      "source": "examples/datasets/formula.csv",
+      "sha256": "2e5478fea3641481ffef412a9d5f264ac91aff928e6ea14c0d9f101f810a28c2"
+    }
+  }
+}
