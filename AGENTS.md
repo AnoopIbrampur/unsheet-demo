@@ -18,4 +18,6 @@ git diff --check
 (cd ../unsheet && make lint && python3 -m unittest discover -s tests)
 ```
 
-Use the full app's optional test dependencies for all 170 baseline tests. For local preview run `python3 -m http.server 8080 --bind 127.0.0.1` and open http://127.0.0.1:8080/. Check the Pages project subpath separately. The Phase 1 benchmark lives in bench. Production sync is pending.
+Use the full app's optional test dependencies for all 170 baseline tests. For local preview run `python3 -m http.server 8080 --bind 127.0.0.1` and open http://127.0.0.1:8080/. Check the Pages project subpath separately. The Phase 1 benchmark lives in bench.
+
+Phase 2 adds scripts/sync-engine and scripts/vendor. See tests/README.md for local Chromium checks and vendor/README.md for runtime notices. The old preset entry is presets.html. The reader uses index.html.

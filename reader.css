@@ -13,3 +13,4 @@ button:disabled{opacity:.5;cursor:default}
 #output table{min-width:100%;width:auto}
 #output :is(td,th){padding:9px 8px;font-size:13px}
 #output td{font-variant-numeric:tabular-nums}
+main{padding-bottom:120px}

@@ -3,8 +3,8 @@
 ## Status and approval gates
 
 - [x] 0. Inspect both repositories, verify the baseline and document the design.
-- [x] 1. [Benchmark results](bench/README.md). Official PaddleOCR passed 4 of 7 media clips. Await approval before Phase 2.
-- [ ] 2. Sync the engine and build the working path. Show Playwright results and a short screen capture. Stop.
+- [x] 1. [Benchmark results](bench/README.md). Official PaddleOCR passed 4 of 7 media clips. Approved for Phase 2.
+- [x] 2. [Browser pipeline and reproduction instructions](tests/README.md). Official PaddleOCR and Pyodide run locally. Both sample outputs matched. Await approval for Phase 3.
 - [ ] 3. Finish the accessible interface. Show captures at 1440, 1024 and 390 px and measured latency. Stop.
 - [ ] 4. Build the scorer and recording guide, seal the split, evaluate once and show every outcome. Stop.
 - [ ] 5. Update documentation, site claims, CI and portfolio draft. Ask before merging or deploying.
