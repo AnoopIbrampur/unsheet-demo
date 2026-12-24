@@ -1,0 +1,25 @@
+import { loadPyodide } from './vendor/pyodide/pyodide.mjs';
+
+async function get(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw Error('Cannot load ' + path);
+  return response;
+}
+let handle;
+self.onmessage = async ({data}) => {
+  try {
+    if (data.init) {
+      const py = await loadPyodide({indexURL:new URL('./vendor/pyodide/',import.meta.url).href});
+      py.FS.mkdirTree('/app/unsheet');
+      const {files} = await (await get('engine/manifest.json')).json();
+      for (const path of Object.keys(files).filter(p=>p.endsWith('.py'))) {
+        py.FS.writeFile('/app/'+path.slice('engine/'.length),new Uint8Array(await (await get(path)).arrayBuffer()));
+      }
+      py.runPython('import sys; sys.path.insert(0, "/app")');
+      py.runPython(await (await get('bridge.py')).text());
+      handle = py.globals.get('handle');
+      return postMessage(true);
+    }
+    postMessage(JSON.parse(handle(JSON.stringify(data))));
+  } catch (error) { postMessage({error:error.message.trim().split('\n').at(-1)}); }
+};
