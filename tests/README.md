@@ -1,4 +1,4 @@
-# Phase 2 verification
+# Browser verification
 
 Run from the demo root with the sibling unsheet checkout at the commit in engine/manifest.json. The owner requested copying these specific sources and samples into this branch. No blanket license on either project is implied.
 
@@ -19,4 +19,13 @@ CAPTURE="$frames" sh tests/run.sh
 python3 tests/capture.py "$frames" ../Unsheet-Phase-2.mp4
 ```
 
-The UI is limited to these two development samples. The second clip has a warning on its opening overview at 0.5 seconds. The output comparison includes every header, row, column and displayed value. Correct output on these examples does not establish general accuracy. The scroll-gap path uses the upstream one-pass strategy and is not exercised by the two successful clips.
+The second clip has a warning on its opening overview at 0.5 seconds. The output comparison includes every header, row, column and displayed value. Correct output on these examples does not establish general accuracy. The scroll-gap path uses the upstream one-pass strategy and is not exercised by the two successful clips.
+
+
+## Phase 3
+
+Set FFMPEG to an H.264-capable executable to include the MOV and blank-clip tests. For screenshots set ARTIFACTS to an existing folder outside the site. Run sh tests/run.sh, followed by python3 tests/serve.py --warm for a separate cache-enabled pass. The routed tests disable Chrome caching. The warm pass runs with reduced motion and samples a 25 ms main-thread timer. This is a responsiveness check, not a guarantee on other hardware.
+
+The personal-file test selects development media through the same file inputs a visitor uses. It changes Open to Closed and verifies the exported CSV. It tries a missing-column file, then applies the corrected workflow to independent XLSX and CSV inputs. It also tests a remuxed H.264 MOV and blank footage. The first worksheet is used and the preview shows up to 100 rows. Downloads contain the complete result. Decoding other MOV codecs depends on the browser.
+
+The page allows blob images solely to display local JPEG frame thumbnails. The connection policy remains same-origin. No upload or persistence endpoint is used.

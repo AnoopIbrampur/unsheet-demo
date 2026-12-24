@@ -4,8 +4,8 @@
 
 - [x] 0. Inspect both repositories, verify the baseline and document the design.
 - [x] 1. [Benchmark results](bench/README.md). Official PaddleOCR passed 4 of 7 media clips. Approved for Phase 2.
-- [x] 2. [Browser pipeline and reproduction instructions](tests/README.md). Official PaddleOCR and Pyodide run locally. Both sample outputs matched. Await approval for Phase 3.
-- [ ] 3. Finish the accessible interface. Show captures at 1440, 1024 and 390 px and measured latency. Stop.
+- [x] 2. [Browser pipeline and reproduction instructions](tests/README.md). Official PaddleOCR and Pyodide run locally. Both sample outputs matched. Approved for Phase 3.
+- [x] 3. Personal uploads, frame review, editing, CSV and reruns. Verified at 1440, 1024 and 390 px. Local Chrome 159 took 2.6 seconds on initial loopback load, then 2.5 and 9.7 seconds with caching enabled. Maximum 25 ms timer interval was 30 ms. Both development samples matched, 5 unit checks and 170 upstream tests passed. Await approval for Phase 4.
 - [ ] 4. Build the scorer and recording guide, seal the split, evaluate once and show every outcome. Stop.
 - [ ] 5. Update documentation, site claims, CI and portfolio draft. Ask before merging or deploying.
 - [ ] After explicit release approval, verify the deployed URL in a fresh browser profile.
