@@ -7,15 +7,57 @@ class NeedOCR(BaseException):
     pass
 
 
+def present(result):
+    global workflow
+    workflow = None if result.get('partial') else result['workflow']
+    # Only committed actions get a preview row count. Duplicate and partial
+    # observations remain visible without consuming an extra workflow step.
+    if workflow:
+        offset = 0
+        columns = tables['input']['columns'].copy()
+        for observation in result['observations']:
+            if 'rows_after' not in observation:
+                continue
+            count = len(observation.get('translated_operations', [])) or 1
+            if local_vision._slug(observation['observed_action']) == 'sort levels':
+                reading = next(r for r in result['readings'] if r['time'] == observation['timestamp_end'])
+                count = len(local_vision._actions(local_vision._extract_text(reading), columns, None, tables))
+            observation['step_count'] = count
+            columns = local_vision._advance(columns, workflow['steps'][offset:offset + count])
+            offset += count
+    return json.dumps({'steps': workflow['steps'] if workflow else [],
+                       'warnings': result.get('ambiguities', []),
+                       'observations': result['observations'],
+                       'readings': result['readings'],
+                       'gaps': [] if result.get('partial') else result.get('gap_times', [])})
+
+
 def handle(payload):
     global tables, workflow
     item = json.loads(payload)
+    if 'file' in item:
+        with open('/sheet', 'rb') as sheet:
+            table = intake.parse(sheet.read(), item['file'])
+        if not item.get('run'):
+            tables = {'input': table}
+            workflow = None
+            return json.dumps({'rows': len(table['rows']), 'columns': table['columns']})
     if item.get('run'):
-        return json.dumps(engine.execute(workflow, tables)['output'])
-    if 'csv' in item:
-        tables = {'input': intake.parse(item['csv'].encode(), 'input.csv')}
-        workflow = None
-        return 'true'
+        source = tables
+        if 'file' in item:
+            missing = [c for c in tables['input']['columns'] if c not in table['columns']]
+            if missing:
+                raise ValueError("Columns don't match. Missing " + ', '.join(missing))
+            source = {'input': table}
+        result = engine.execute(workflow, source)
+        output = result['output']
+        with open('/export', 'wb') as csv:
+            csv.write(intake.csv_bytes(output))
+        return json.dumps({'columns': output['columns'], 'rows': output['rows'][:100],
+                           'count': len(output['rows']), 'warnings': result.get('warnings', [])})
+    meta = {'duration': item['duration']}
+    if 'edits' in item:
+        return present(local_vision.propose(meta, tables, item['edits']))
 
     frames = item['frames']
     ids = {f['image']: i for i, f in enumerate(frames)}
@@ -25,7 +67,6 @@ def handle(payload):
             raise NeedOCR(key)
         return item['cache'][key]
 
-    meta = {'duration': item['duration']}
     try:
         with patch.object(mac_vision, 'reader', return_value=nullcontext(read)):
             result = local_vision.review(meta, tables, frames, mac_vision.MODEL)
@@ -34,8 +75,4 @@ def handle(payload):
     if item.get('prior') and not result.get('partial'):
         merged = sorted(item['prior'] + result['readings'], key=lambda r:r['time'])
         result = local_vision.propose(meta, tables, merged)
-    workflow = None if result.get('partial') else result['workflow']
-    return json.dumps({'steps': workflow['steps'] if workflow else [],
-                       'warnings': result.get('ambiguities', []),
-                       'readings': result['readings'],
-                       'gaps': [] if result.get('partial') else result.get('gap_times', [])})
+    return present(result)

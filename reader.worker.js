@@ -5,11 +5,11 @@ async function get(path) {
   if (!response.ok) throw Error('Cannot load ' + path);
   return response;
 }
-let handle;
+let handle, py;
 self.onmessage = async ({data}) => {
   try {
     if (data.init) {
-      const py = await loadPyodide({indexURL:new URL('./vendor/pyodide/',import.meta.url).href});
+      py = await loadPyodide({indexURL:new URL('./vendor/pyodide/',import.meta.url).href});
       py.FS.mkdirTree('/app/unsheet');
       const {files} = await (await get('engine/manifest.json')).json();
       for (const path of Object.keys(files).filter(p=>p.endsWith('.py'))) {
@@ -20,6 +20,19 @@ self.onmessage = async ({data}) => {
       handle = py.globals.get('handle');
       return postMessage(true);
     }
-    postMessage(JSON.parse(handle(JSON.stringify(data))));
+    if (data.file) {
+      py.FS.writeFile('/sheet', new Uint8Array(data.bytes));
+      delete data.bytes;
+    }
+    try {
+      const result = JSON.parse(handle(JSON.stringify(data)));
+      if (data.run) {
+        result.csv = py.FS.readFile('/export');
+        py.FS.unlink('/export');
+      }
+      postMessage(result);
+    } finally {
+      if (data.file) py.FS.unlink('/sheet');
+    }
   } catch (error) { postMessage({error:error.message.trim().split('\n').at(-1)}); }
 };
