@@ -1,0 +1,15 @@
+.workspace{grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+video{width:100%;background:#eff3ef;margin:14px 0;border-radius:8px;aspect-ratio:16/9;object-fit:contain}
+#read{background:var(--green);color:white}
+button:disabled{opacity:.5;cursor:default}
+#output{overflow:auto}
+#steps{list-style:decimal;padding-left:24px}
+#steps li{padding:6px;overflow-wrap:anywhere}
+#steps li:before{display:none}
+#steps li::marker{color:var(--green);font-weight:bold}
+#warning{color:#85430c}
+#output :is(td,th):first-child{display:table-cell}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}}
+#output table{min-width:100%;width:auto}
+#output :is(td,th){padding:9px 8px;font-size:13px}
+#output td{font-variant-numeric:tabular-nums}

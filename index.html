@@ -2,32 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Unsheet · Interactive spreadsheet demo</title>
-<meta name="description" content="Run three spreadsheet workflows, inspect each step and test the results on fresh sample data.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script src="demo.js" defer></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Unsheet · Recording reader</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reader.css">
+<script type="module" src="reader.js"></script>
 </head>
 <body>
-<header><div class="wrap bar"><div class="brand"><img src="mark.svg" width="32" height="32" alt="">Unsheet</div><span class="badge">Interactive demo</span><a href="https://anoopibrampur.github.io/">Anoop Ibrampur ↗</a></div></header>
+<header><div class="wrap bar"><div class="brand"><img src="mark.svg" width="32" height="32" alt="">Unsheet</div><span class="badge">Browser reader</span><a href="presets.html">Preset examples ↗</a></div></header>
 <main class="wrap">
-<h1>One workflow. <em>Any batch.</em></h1>
-<p class="intro">Choose an example, edit a number in the sheet, then run the workflow to see what changes.</p>
-<nav aria-label="Workflow examples" id="examples"></nav>
+<h1>From recording to <em>workflow.</em></h1>
+<p class="intro">Read a sample on this device. Both recordings use the same four orders.</p>
+<nav aria-label="Recording">
+<button data-clip="formula" aria-pressed="true">Sales by region</button>
+<button data-clip="excel" aria-pressed="false">Order calculations</button>
+</nav>
 <div class="workspace">
 <section class="panel steps">
-<div class="spread"><h2>Workflow</h2><button id="reset" class="plain">↺ Reset</button></div>
-<p id="description"></p>
-<ol id="steps"></ol>
-<button id="run">Run workflow <span aria-hidden="true">→</span></button>
+<h2>Recording</h2>
+<video muted controls playsinline preload="metadata" src="samples/formula.mp4"></video>
+<button id="read">Read recording</button>
+<button id="cancel" hidden>Cancel</button>
+<p id="status" role="status">The first read loads about 69 MiB of local tools.</p>
 </section>
-<section class="panel sheet">
-<div class="spread tools"><div id="views" role="group" aria-label="Sheet views"></div><button id="batch">New batch ↻</button></div>
-<div class="spread title"><h2 id="name"></h2><span id="count"></span></div>
-<div id="grid" tabindex="0" role="region" aria-label="Spreadsheet"></div>
-<div class="spread foot"><span id="message" role="status"></span><button id="download">↓ CSV</button></div>
+<section class="panel steps">
+<div class="spread"><h2>Workflow</h2><button id="run" disabled>Run workflow</button></div>
+<ol id="steps"></ol>
+<p id="warning"></p>
+<div id="output" aria-live="polite"></div>
 </section>
 </div>
-<footer><div><strong>How this demo works</strong><p>These examples run in your browser using synthetic data and preset steps. Select a step to preview its effect. Nothing you edit is uploaded.</p></div>
-<div><strong>Inside the full app</strong><p>Unsheet uses local AI to read Excel recordings and propose steps for review. Recording analysis and file uploads are available only in the private app.</p></div></footer>
-<noscript>Enable JavaScript to run this interactive demo.</noscript>
-</main></body></html>
+</main>
+</body></html>
