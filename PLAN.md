@@ -5,8 +5,9 @@
 - [x] 0. Inspect both repositories, verify the baseline and document the design.
 - [x] 1. [Benchmark results](bench/README.md). Official PaddleOCR passed 4 of 7 media clips. Approved for Phase 2.
 - [x] 2. [Browser pipeline and reproduction instructions](tests/README.md). Official PaddleOCR and Pyodide run locally. Both sample outputs matched. Approved for Phase 3.
-- [x] 3. Personal uploads, frame review, editing, CSV and reruns. Verified at 1440, 1024 and 390 px. Local Chrome 159 took 2.6 seconds on initial loopback load, then 2.5 and 9.7 seconds with caching enabled. Maximum 25 ms timer interval was 30 ms. Both development samples matched, 5 unit checks and 170 upstream tests passed. Await approval for Phase 4.
-- [ ] 4. Build the scorer and recording guide, seal the split, evaluate once and show every outcome. Stop.
+- [x] 3. Personal uploads, frame review, editing, CSV and reruns. Verified at 1440, 1024 and 390 px. Local Chrome 159 took 2.6 seconds on initial loopback load, then 2.5 and 9.7 seconds with caching enabled. Maximum 25 ms timer interval was 30 ms. Both development samples matched, 5 unit checks and 170 upstream tests passed. Approved for Phase 4.
+- [x] 4a. [Scorer](evaluation/README.md) and [20 recording tasks](REAL_RECORDINGS.md). Development-only run matched output and steps on 3 of 9 clips. Six had no runnable draft. No silent wrong results and no human attempts.
+- [ ] 4b. Await Anoop’s 20 real Excel captures, untouched inputs, confirmed steps and Excel-saved answers. Seal and commit the split before reading. Develop on eight, freeze, evaluate twelve once and show every outcome. Stop.
 - [ ] 5. Update documentation, site claims, CI and portfolio draft. Ask before merging or deploying.
 - [ ] After explicit release approval, verify the deployed URL in a fresh browser profile.
 

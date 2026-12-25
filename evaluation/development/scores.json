@@ -1,0 +1,110 @@
+[
+  {
+    "id": "sales",
+    "output": true,
+    "steps": true,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": false,
+    "error": null,
+    "warning": "1.2s \u00b7 No readable action label or controls. Check this frame.",
+    "assisted": null,
+    "edits": null
+  },
+  {
+    "id": "formula",
+    "output": true,
+    "steps": true,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": false,
+    "error": null,
+    "warning": "",
+    "assisted": null,
+    "edits": null
+  },
+  {
+    "id": "excel",
+    "output": true,
+    "steps": true,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": false,
+    "error": null,
+    "warning": "0.5s \u00b7 No readable action label or controls. Check this frame.",
+    "assisted": null,
+    "edits": null
+  },
+  {
+    "id": "complex",
+    "output": false,
+    "steps": false,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": true,
+    "error": null,
+    "warning": "0.9s \u00b7 Check the formula syntax and include a visible source column. 3.0s \u00b7 Confirm the column, comparison and value. 4.4s \u00b7 No readable action label or controls. Check this frame.",
+    "assisted": null,
+    "edits": null
+  },
+  {
+    "id": "excel-filter",
+    "output": false,
+    "steps": false,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": true,
+    "error": null,
+    "warning": "0.8s \u00b7 Check the formula syntax and include a visible source column. 2.8s \u00b7 Confirm the column, comparison and value.",
+    "assisted": null,
+    "edits": null
+  },
+  {
+    "id": "stock",
+    "output": false,
+    "steps": false,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": true,
+    "error": null,
+    "warning": "1.6s \u00b7 Incomplete editor view. Include overlapping lines through End Sub. 4.0s \u00b7 Incomplete editor view. Include overlapping lines through End Sub. 5.2s \u00b7 Incomplete editor view. Include overlapping lines through End Sub. Verify Criteria1, initially read as Criterial.",
+    "assisted": null,
+    "edits": null
+  },
+  {
+    "id": "advanced",
+    "output": false,
+    "steps": false,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": true,
+    "error": null,
+    "warning": "1.6s \u00b7 Add the worksheet 'Rates' as a unique input role named 'rates'. 13.4s \u00b7 Choose one exact column for 'Region'. Available: Order, SKU, Quarter, Status, Sales.",
+    "assisted": null,
+    "edits": null
+  },
+  {
+    "id": "tiers",
+    "output": false,
+    "steps": false,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": true,
+    "error": null,
+    "warning": "1.5s \u00b7 Add the worksheet 'Rates' as a unique input role named 'rates'. 5.3s \u00b7 Use a named, appended column and fill its entire data range from row 2. No VBA was run. 9.5s \u00b7 Choose one exact column for 'Band'. Available: Invoice, Month, Spend, Status.",
+    "assisted": null,
+    "edits": null
+  },
+  {
+    "id": "freight",
+    "output": false,
+    "steps": false,
+    "silent_wrong": false,
+    "warned_wrong": false,
+    "refused": true,
+    "error": null,
+    "warning": "0.9s \u00b7 Add the worksheet 'Fees' as a unique input role named 'fees'. 3.0s \u00b7 Cell F2 \u00b7 Verify header order and destination. 6.8s \u00b7 Choose one exact column for 'Cost'. Available: Depot, Service, Pallets, Lane.",
+    "assisted": null,
+    "edits": null
+  }
+]
