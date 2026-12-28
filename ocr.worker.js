@@ -67,8 +67,101 @@ self.onmessage = async ({data}) => {
     const [result] = await ocr.predict(target.transferToImageBitmap());
     const lines=boxes(result.items,width,height).map(b=>({...b,
       x:(x+b.x*width)/w,y:(y+b.y*height)/h,w:b.w*width/w,h:b.h*height/h}));
+    if(!data.zoom)await refine(canvas,lines,async crop=>{
+      const [pass]=await ocr.predict(crop.transferToImageBitmap());
+      return boxes(pass.items,crop.width,crop.height);
+    });
     if(cache.size>=5)cache.delete(cache.keys().next().value);
     cache.set(key,lines);
     postMessage(lines);
   } catch (error) { postMessage({error:error.message || String(error)}); }
 };
+
+// Re-read suspicious vertical merges with whitespace between worksheet rows.
+// Require geometric support or fresh recognition for each replacement.
+async function refine(canvas,lines,predict) {
+  const {width:w,height:h}=canvas;
+  const center=b=>b.y+b.h/2;
+  const letters=lines.filter(b=>/^[A-H]$/.test(b.text)&&b.y<.45);
+  const strip=letters.find(b=>letters.filter(a=>Math.abs(center(a)-center(b))<.01).length>=3);
+  if(!strip)return;
+  const top=center(strip);
+  for(const b of lines){
+    if(center(b)>top+.015 && center(b)<top+.052 && b.text.length===1 && b.x>.05
+       && funnel(canvas,b))b.filterControl=true;
+  }
+  const ids=lines.filter(b=>b.x<.035 && center(b)>top+.035 && b.h<.045 && /[a-z]/i.test(b.text));
+  for(const b of lines.filter(b=>b.x>.05 && b.h>.044 && b.w<.05 && /^\d+$/.test(b.text)).slice(0,3)){
+    const rows=ids.map(center).filter(y=>y>b.y && y<b.y+b.h).sort((a,b)=>a-b);
+    if(rows.length<2 || rows.length>4)continue;
+    const pitch=(rows.at(-1)-rows[0])/(rows.length-1);
+    if(pitch<.017 || pitch>.042 || b.h<1.65*pitch)continue;
+    // A narrow, high-confidence vertical read can be unstacked only
+    // when every aligned cell has one isolated digit-sized ink footprint.
+    if(b.text.length===rows.length && b.confidence>.95 && b.w*w<pitch*h &&
+       rows.every(y=>singleGlyph(canvas,b,y,pitch))){
+      lines.splice(lines.indexOf(b),1,...rows.map((y,i)=>({...b,text:b.text[i],
+        y:y-pitch/2,h:pitch})));
+      continue;
+    }
+    for(const scale of [3,2]){
+      const width=Math.ceil(.065*w*scale), height=Math.round(pitch*h*scale);
+      const crop=new OffscreenCanvas(width,height*2*rows.length);
+      const ctx=crop.getContext('2d');
+      ctx.fillStyle='white';
+      ctx.fillRect(0,0,crop.width,crop.height);
+      rows.forEach((y,i)=>ctx.drawImage(canvas,(b.x+b.w/2-.0325)*w,(y-.46*pitch)*h,
+        .065*w,.92*pitch*h,0,(2*i+.5)*height,width,height));
+      const found=await predict(crop);
+      const values=rows.map((_,i)=>found.filter(a=>Math.abs(center(a)*2*rows.length-2*i-1)<.5
+        && /^\d+$/.test(a.text) && a.confidence>.85 && Math.abs(a.x+a.w/2-.5)<.2));
+      if(values.every(v=>v.length===1)){
+        lines.splice(lines.indexOf(b),1,...rows.map((y,i)=>({...b,text:values[i][0].text,
+          confidence:values[i][0].confidence,y:y-pitch/2,h:pitch})));
+        break;
+      }
+    }
+  }
+  if(top<.1 || lines.some(b=>b.text.includes('=')) ||
+     !lines.some(b=>b.x<.04 && /^\$?[A-Z]+\$?\d+$/.test(b.text) && center(b)<top))return;
+  const y=top-.059;
+  const bar=new OffscreenCanvas(w,Math.ceil(.046*h*2));
+  const ctx=bar.getContext('2d');
+  ctx.filter='invert(100%)';
+  ctx.drawImage(canvas,.10*w,y*h,.5*w,.046*h,0,0,bar.width,bar.height);
+  for(const a of await predict(bar)){
+    if(a.confidence>.8 && /=\w+\(/i.test(a.text))lines.push({...a,x:.1+a.x*.5,y:y+a.y*.046,w:a.w*.5,h:a.h*.046});
+  }
+}
+
+// An active Excel dropdown has a wide funnel tapering to a stem, with
+// a separate small arrow to its lower left. A plain triangle lacks the stem.
+function funnel(canvas,b) {
+  const {width:w,height:h}=canvas;
+  const W=Math.round(b.w*w),H=Math.round(b.h*h);
+  if(W<12 || H<12 || W>40 || H>40)return false;
+  const pix=canvas.getContext('2d').getImageData(Math.round(b.x*w),Math.round(b.y*h),W,H).data;
+  const ink=(x,y)=>pix[4*(y*W+x)+1]<180;
+  for(let y=Math.floor(.2*H);y<.48*H;y++){
+    for(let x=Math.floor(.48*W);x<.77*W;x++){
+      const d=Math.max(2,Math.round(.13*W)), low=y+Math.round(.28*H);
+      if([0,-d,d].every(i=>ink(x+i,y)) && ink(x,low) && ink(x,low-2)
+         && !ink(x-d,low) && !ink(x+d,low) && ink(x-2*d,low))return true;
+    }
+  }
+  return false;
+}
+
+function singleGlyph(canvas,b,y,pitch){
+  const H=Math.round(pitch*canvas.height), W=Math.round(b.w*canvas.width);
+  const pixels=canvas.getContext('2d').getImageData(Math.round(b.x*canvas.width),
+      Math.round(y*canvas.height-H/2),W,H).data;
+  let left=W,right=-1,top=H,bottom=-1;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    if(pixels[4*(j*W+i)+1]>=110)continue;
+    left=Math.min(left,i);right=Math.max(right,i);
+    top=Math.min(top,j);bottom=Math.max(bottom,j);
+  }
+  return left>0 && right<W-1 && top>0 && bottom<H-1 &&
+    right-left<.5*H && bottom-top>.32*H && bottom-top<.75*H;
+}

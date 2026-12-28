@@ -1,5 +1,5 @@
 {
-  "commit": "3936dbedaffdd283f0641ff15397b0d3558e61ad",
+  "commit": "4683ce1cc9a5d43580e4d2c014b78f2c11d5e7bc",
   "files": {
     "engine/unsheet/__init__.py": {
       "source": "unsheet/__init__.py",
@@ -55,7 +55,7 @@
     },
     "engine/unsheet/grid_review.py": {
       "source": "unsheet/grid_review.py",
-      "sha256": "08b15e379d6b585d2b213a09db7052c53df00c2bb21704d8f6d4a31649fdff5c"
+      "sha256": "32305a2463595edb2b0f389866b1831897235e39f29dc5d63ddf9e5475d385cc"
     },
     "samples/formula.mp4": {
       "source": "docs/media/formula-recording.mp4",
