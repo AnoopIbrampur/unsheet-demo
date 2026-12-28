@@ -64,3 +64,9 @@ On the same 20 scripted Excel for Mac recordings used for development, exact tab
 
 ### Terminal verification cycle
 Fresh randomized plan sealed before development (SHA-256 239eeec848578464858d8ba020bc7945cd16e58799301106c04ac0bcb8b993f4). Grid review uses same-column identifier alternatives with neighboring evidence, fitted column anchors, terminal probes and frame consensus. The browser blocks unverified inferred and manually rebuilt workflows. Complete visible grids required. Evaluation artifacts stay outside the repository.
+
+Reader 0d12a57, upstream 6c9b2e8. Same 50 native recordings verified by file hashes. Exact outputs 30/50 (previously 7), exact normalized workflows 28/50 (previously 7), 20 declines including 13 apparent thumbnail endings. Median read time 18.255 seconds versus 12.05. No incorrect tables returned. Cases 22 and 39 used the wrong rule despite matching the output. The previously wrong table on 44 was blocked.
+
+A separate synthetic HTML grid plan (SHA-256 c2d97a4dab5ac2d100e29646c7cd177a89f54c921c6a942d2b3db925d7cd63a5) produced 36/50 exact tables and 34/50 exact workflows with five first-pass browser timeouts. After retrying only those timeouts, 40/50 tables and 37/50 workflows matched. All ten compute-then-sort/filter examples declined. Synthetic results do not establish generalization on native Excel. The native fresh set is still awaiting foreground access. No human holdout used.
+
+Run the terminal guard checks with PYTHONPATH=.:engine python3 tests/test_terminal.py.
