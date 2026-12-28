@@ -4,7 +4,7 @@ import {stage,review} from './pipeline.mjs';
 const $ = selector=>document.querySelector(selector);
 const clips = [...document.querySelectorAll('[data-clip]')];
 const video = $('video'), status = $('#status');
-let job, selected='formula', upload, download;
+let job, selected='variance', upload, download;
 const own = ()=>selected==='own';
 const supported = /Chrome\//.test(navigator.userAgent) && !/Mobile|Android|Edg\//.test(navigator.userAgent)
   && window.Worker && window.OffscreenCanvas && window.WebAssembly;
@@ -59,7 +59,7 @@ function choose(value) {
   if (own() && !upload) { video.removeAttribute('src'); video.load(); }
   else video.src = upload || 'samples/'+selected+'.mp4';
   $('#name').textContent = own()?file?.name || 'Your recording':clips.find(c=>c.dataset.clip===selected).textContent;
-  $('#info').textContent = own()?$('#sheet').files[0]?.name || 'Choose a spreadsheet':'4 orders · CSV';
+  $('#info').textContent = own()?$('#sheet').files[0]?.name || 'Choose a spreadsheet':'8 rows · CSV';
   busy(false);
   status.textContent = $('#read').disabled?'Choose both files to start.':'Ready to read.';
   if (!supported) status.textContent = 'Open in desktop Chrome to read a recording.';
@@ -104,7 +104,7 @@ function reportError(session,error) {
 }
 async function spreadsheet(file) {
   if (!file) {
-    const response = await fetch('samples/formula.csv',{signal:job.controller.signal});
+    const response = await fetch('samples/'+selected+'.csv',{signal:job.controller.signal});
     if (!response.ok) throw Error('Cannot load the sample spreadsheet.');
     return {file:'sample.csv',bytes:await response.arrayBuffer()};
   }
@@ -330,7 +330,7 @@ async function run(file) {
     $('#output').replaceChildren(table);
     $('#download').href = download = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     $('#results').hidden = false;
-    $('#resultTitle').textContent = 'Output · '+(file?.name || (own()?$('#sheet').files[0].name:'Sample orders'));
+    $('#resultTitle').textContent = 'Output · '+(file?.name || (own()?$('#sheet').files[0].name:'Sample data'));
     $('#resultTitle').focus();
     status.className = '';
     status.textContent = 'Complete · '+count+' output rows.';

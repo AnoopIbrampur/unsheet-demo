@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Unsheet · Recording reader</title>
+<meta name="description" content="Turn a spreadsheet recording into repeatable steps. Review calculations, filters and sorts locally in your browser with Unsheet.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reader.css">
 <script type="module" src="reader.js"></script>
 </head>
@@ -15,8 +16,8 @@
 <p class="intro">Choose a recording, check the steps, then run them on a spreadsheet.</p>
 <aside id="unsupported" hidden>The live reader needs desktop Chrome. <a href="presets.html">Preset example, no recording is read</a></aside>
 <nav aria-label="Recording">
-<button data-clip="formula" aria-pressed="true">Sales by region</button>
-<button data-clip="excel" aria-pressed="false">Order calculations</button>
+<button data-clip="variance" aria-pressed="true">Outstanding balances</button>
+<button data-clip="totals" aria-pressed="false">Sort by total</button>
 <button data-clip="own" aria-pressed="false">Use your own</button>
 </nav>
 <div id="files" hidden>
@@ -26,8 +27,8 @@
 <div class="workspace">
 <section class="panel">
 <div class="spread"><h2>Recording</h2><span id="clock"></span></div>
-<video muted controls playsinline preload="metadata" src="samples/formula.mp4" aria-label="Selected recording"></video>
-<div class="spread"><strong id="name">Sales by region</strong><span id="info">4 orders · CSV</span></div>
+<video muted controls playsinline preload="metadata" src="samples/variance.mp4" aria-label="Selected recording"></video>
+<div class="spread"><strong id="name">Outstanding balances</strong><span id="info">8 rows · CSV</span></div>
 <div id="strip" aria-label="Sampled frames"></div>
 <details id="transcript" hidden><summary>Recognized text</summary><pre id="raw"></pre></details>
 <progress hidden id="progress" aria-label="Frames read"></progress>

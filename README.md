@@ -1,7 +1,46 @@
-# Unsheet interactive demo
+# Unsheet · Browser reader
 
-[Try the demo](https://anoopibrampur.github.io/unsheet-demo/)
+**Watch a spreadsheet task, review the inferred steps and run them on another file.**
 
-Edit green cells, preview individual steps and run a sales, restocking or pricing workflow. Use **New batch** for fresh inputs or **Reset** to restore the original example. The CSV button downloads the current sheet.
+[Open Unsheet](https://anoopibrampur.github.io/unsheet-demo/) · [Try the presets](https://anoopibrampur.github.io/unsheet-demo/presets.html) · [Full application](https://github.com/AnoopIbrampur/unsheet) · [Accuracy report](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md)
 
-This standalone browser demo uses preset transformations and synthetic records. It makes no inference requests and stores no edits. The full application's local recording reader and backend remain private.
+[![Unsheet showing a recorded calculation and filter with the resulting client balances](preview.png)](https://anoopibrampur.github.io/unsheet-demo/)
+
+## Try it in desktop Chrome
+
+1. Choose **Outstanding balances** and click **Read recording**. The first read downloads the OCR models and Python runtime.
+2. Inspect the two steps. Unsheet subtracts paid amounts from billed amounts, then keeps positive balances.
+3. Click **Run workflow**. Four of the eight clients should remain. Download the CSV or run the steps on another spreadsheet with matching columns.
+
+**Sort by total** demonstrates a calculated column followed by a descending sort. Both recordings use fictional data. For a quick walkthrough on a phone, open the [preset playground](https://anoopibrampur.github.io/unsheet-demo/presets.html).
+
+## Use your own recording
+
+Choose **Use your own** and select an MP4 or MOV plus the starting CSV or XLSX. The reader uses the first worksheet and accepts spreadsheets up to 20 MiB. H.264 MP4 is the safest choice for playback.
+
+Keep the headers, formula bar and complete table visible. Pause on the untouched input and again on the final result. Small, fully visible tables work best. Review ambiguous rules before applying them to a new file.
+
+## How it works
+
+| Stage | Implementation |
+| --- | --- |
+| Sample | [Frame selection](engine/web/frames.js) extracts changes from the recording. |
+| Read | [PaddleOCR](ocr.worker.js) runs in a browser worker and rechecks uncertain regions. |
+| Verify | [Python in Pyodide](bridge.py) compares candidate workflows with multiple visible worksheet states. |
+| Run | [The browser interface](reader.js) lets you review readings, choose between matching rules and export a CSV. |
+
+The reader processes selected files in the browser. The static site serves its own code, models and samples. No API key or file upload service is required. Recorded VBA is never executed.
+
+## What the tests show
+
+On 100 previously unseen scripted Excel recordings, the frozen reader matched **49/100** workflows and tables. After development on those same recordings, the revised reader matched **96/100** and requested confirmation on four. Neither run produced a wrong table. The revised result measures performance on known examples. [See the methodology and limitations](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md).
+
+## Run locally
+
+From the repository root, start a static server and open [localhost:8080](http://localhost:8080).
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+No frontend build is required. See [browser tests](tests/README.md), [engine checksums](engine/manifest.json) and [runtime licenses](vendor/README.md). The project code is distributed under the [MIT license](LICENSE). Bundled dependencies retain their respective licenses.

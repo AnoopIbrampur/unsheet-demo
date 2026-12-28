@@ -25,6 +25,6 @@ with tempfile.TemporaryDirectory() as root:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         os.environ['BASE'] = f'http://127.0.0.1:{server.server_port}/unsheet-demo/'
         try:
-            subprocess.run(['node','tests/warm.cjs' if "--warm" in sys.argv else 'tests/browser.cjs'], check=True)
+            subprocess.run(['node','tests/warm.cjs' if "--warm" in sys.argv else 'tests/release.cjs'], check=True)
         finally:
             server.shutdown()

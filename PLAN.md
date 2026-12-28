@@ -90,3 +90,7 @@ Use the previous 20 examples for development only. Re-read numeric boxes at sele
 ### Follow-up to the frozen 100
 
 Reader 29b4286 had 49/100 exact tables and workflows, 51 refusals including two confirmation prompts, no wrong tables, no runtime errors. All 100 spreadsheet inputs and videos were unique. The reference outputs matched the predeclared workflows. Cases 043 and 099 were interrupted during capture and restarted before scoring. The entire set is now development data. Recheck green selection edges on zoomed crops, including clipped repeated digits, and use same-row support to repair uncertain text. Preserve the original evidence separately.
+
+### Public release
+
+Revision 4dcf3b1 matched 96/100 previously examined recordings in a complete browser rerun. Cases 018, 035, 059 and 078 required confirmation. No incorrect tables were returned. The two new public sample videos are fictional grids paired with separate CSV inputs. Both passed release.cjs over loopback. The 100 private benchmark recordings stay outside Git.
