@@ -86,3 +86,7 @@ Revision 7f00388 matched 50/50 normalized step sequences and 50/50 complete tabl
 ### Mac blind study, 100 cases
 
 Use the previous 20 examples for development only. Re-read numeric boxes at selection edges from their pixels, retain valid headings beside dropdown artifacts and require agreement between the exact lookup formula and the verified output when the name box is missing. Warn that redundant sorts after deduplication may be invisible. Freeze before generating 100 new cases and score each once, with errors and refusals included. Record both table and workflow matches. This scripted study is separate from the human cohort.
+
+### Follow-up to the frozen 100
+
+Reader 29b4286 had 49/100 exact tables and workflows, 51 refusals including two confirmation prompts, no wrong tables, no runtime errors. All 100 spreadsheet inputs and videos were unique. The reference outputs matched the predeclared workflows. Cases 043 and 099 were interrupted during capture and restarted before scoring. The entire set is now development data. Recheck green selection edges on zoomed crops, including clipped repeated digits, and use same-row support to repair uncertain text. Preserve the original evidence separately.

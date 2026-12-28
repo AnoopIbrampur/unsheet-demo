@@ -113,6 +113,13 @@ async function refine(canvas,lines,predict) {
       ctx.fillRect(0,0,crop.width,crop.height);
       rows.forEach((y,i)=>ctx.drawImage(canvas,(b.x+b.w/2-.0325)*w,(y-.46*pitch)*h,
         .065*w,.92*pitch*h,0,(2*i+.5)*height,width,height));
+      // Strip green selection strokes from the magnified strip only.
+      const patch=ctx.getImageData(0,0,crop.width,crop.height);
+      const px=patch.data;
+      for(let i=0;i<px.length;i+=4){
+        if(px[i+1]>px[i]+12 && px[i+1]>px[i+2]+5)px[i]=px[i+1]=px[i+2]=255;
+      }
+      ctx.putImageData(patch,0,0);
       const found=await predict(crop);
       const values=rows.map((_,i)=>found.filter(a=>Math.abs(center(a)*2*rows.length-2*i-1)<.5
         && /^\d+$/.test(a.text) && a.confidence>.85 && Math.abs(a.x+a.w/2-.5)<.2));
@@ -176,41 +183,48 @@ async function rereadEdges(canvas,lines,top,ids,predict){
   const gaps=ys.slice(1).map((v,i)=>v-ys[i]).filter(d=>d>.015 && d<.05).sort((a,b)=>a-b);
   if(gaps.length<2)return;
   const pitch=gaps[Math.floor(gaps.length/2)];
-  const green=i=>p[i+1]>p[i]+18 && p[i+1]>p[i+2]+8;
+  const green=i=>p[i+1]>p[i]+10 && p[i+1]>p[i+2]+3;
   let attempts=0;
   for(const b of lines){
-    if(b.x<.08 || mid(b)<top+.04 || !/^-?\d+[!\]|1:]?$/.test(b.text) || b.h>pitch*2.15)continue;
-    if(!b.text.endsWith("1") && !/[!\]|:]$/.test(b.text))continue;
+    if(b.x<.08 || mid(b)<top+.04 || !/^-?\d+[!.\]|1:]?$/.test(b.text) || b.h>pitch*2.15)continue;
+    if(b.h<pitch*1.45 && !b.text.endsWith("1") && !/[!.\]|:]$/.test(b.text))continue;
     const row=ys.find(y=>Math.abs(y-mid(b))<pitch*.42);
     if(!row)continue;
     const Y=Math.round(row*h), H=Math.round(h*pitch*.45);
     const left=Math.round(b.x*w)-3, right=Math.round((b.x+b.w)*w);
     if(Y-H<0 || Y+H>=h || right+4>=w)continue;
     let edge=0;
-    for(let x=right+3;x>Math.max(left+5,right-11);x--){
+    for(let x=right+3;x>Math.max(left+5,right-15);x--){
       let hits=0;
       for(let y=Y-H;y<=Y+H;y++)if(green(4*(y*w+x)))hits++;
-      if(hits>H)edge=x;
+      if(hits>H*.8)edge=x;
     }
-    if(!edge || ++attempts>4)continue; edge-=1;
+    if(!edge || ++attempts>4)continue;
+    edge-=1;
     const block=new OffscreenCanvas(edge-left,2*H);
     const ctx=block.getContext('2d');
     ctx.drawImage(canvas,-left,H-Y);
     const pix=ctx.getImageData(0,0,block.width,block.height);
     for(let i=0;i<pix.data.length;i+=4){
-      const v=pix.data[i+1];
+      const v=pix.data[i+1]>pix.data[i]+10?255:pix.data[i+1];
       pix.data[i]=pix.data[i+1]=pix.data[i+2]=v>145?255:v;
     }
     ctx.putImageData(pix,0,0);
-    const tile=new OffscreenCanvas(block.width*3+60,block.height*3+40);
-    const c=tile.getContext('2d');
-    c.fillStyle='white';c.fillRect(0,0,tile.width,tile.height);
-    c.drawImage(block,30,20,block.width*3,block.height*3);
-    const found=await predict(tile);
-    if(found.length!==1 || found[0].confidence<.9 || !/^-?\d+$/.test(found[0].text))continue;
-    const value=found[0].text;
-    if(b.text===value+'1' || (b.text.slice(0,-1)===value && /[!\]|:]$/.test(b.text))){
-      b.text=value;b.confidence=found[0].confidence;
+    for(const scale of [3,4]){
+      const tile=new OffscreenCanvas(block.width*scale+60,block.height*scale+40);
+      const c=tile.getContext('2d');
+      c.fillStyle='white';c.fillRect(0,0,tile.width,tile.height);
+      c.drawImage(block,30,20,block.width*scale,block.height*scale);
+      const found=await predict(tile);
+      if(found.length!==1 || found[0].confidence<.9 || !/^-?\d+$/.test(found[0].text))continue;
+      const value=found[0].text;
+      if(value===b.text)break;
+      const collapsed=b.h>=pitch*1.45 && found[0].confidence>.98 &&
+        value.length===b.text.length+1 && value.slice(0,-1)===b.text && value.at(-1)===b.text.at(-1);
+      if(collapsed || b.text===value+'1' || (b.text.slice(0,-1)===value && /[!.\]|:]$/.test(b.text))){
+        b.text=value;b.confidence=found[0].confidence;
+        break;
+      }
     }
   }
 }
