@@ -1,7 +1,7 @@
 import json
 from contextlib import nullcontext
 from unittest.mock import patch
-from unsheet import local_vision, mac_vision, engine, intake
+from unsheet import local_vision, mac_vision, engine, intake, grid_review
 
 class NeedOCR(BaseException):
     pass
@@ -75,4 +75,24 @@ def handle(payload):
     if item.get('prior') and not result.get('partial'):
         merged = sorted(item['prior'] + result['readings'], key=lambda r:r['time'])
         result = local_vision.propose(meta, tables, merged)
+    # Only fall back for otherwise unreadable sheets or incomplete pivot panes.
+    readings = result['readings']
+    if (not result.get('workflow') and not item.get('prior') and readings
+            and all(r['heading'] in ('', 'Review PivotTable') for r in readings)):
+        boxes = [item['cache'][str(i)] for i in range(len(frames))]
+        proposal = grid_review.infer(tables['input'], boxes)
+        if proposal:
+            steps, detail = proposal
+            workflow = grid_review.flow(tables['input']['columns'], steps)
+            last = readings[-1]
+            last.update(heading='Inferred from worksheet changes', subtitle=detail)
+            warning = (f"{last['time']:.1f}s · Review inferred steps before reuse. "
+                       "Other keys or conditions may produce the same rows. "
+                       "Editing rebuilds from explicit controls only.")
+            output = grid_review.simulate(tables['input'], steps)
+            observation = dict(timestamp_end=last['time'], evidence=detail,
+                               rows_after=len(output['rows']), step_count=len(steps),
+                               proposed_operation=steps[-1]['operation'])
+            return json.dumps(dict(steps=steps, readings=readings, observations=[observation],
+                                   warnings=[warning], gaps=[]))
     return present(result)

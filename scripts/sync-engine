@@ -9,6 +9,7 @@ def git(*args):
 
 rev = git('rev-parse', sys.argv[1] if len(sys.argv)>1 else 'HEAD').decode().strip()
 paths = {'engine/'+name:name for name in json.loads((root/'bench/manifest.json').read_text())['files']}
+paths['engine/unsheet/grid_review.py']='unsheet/grid_review.py'
 for clip in ('formula','excel'):
     paths[f'samples/{clip}.mp4'] = f'docs/media/{clip}-recording.mp4'
 paths['samples/formula.csv'] = 'examples/datasets/formula.csv'
