@@ -3,6 +3,24 @@ from contextlib import nullcontext
 from unittest.mock import patch
 from unsheet import local_vision, mac_vision, engine, intake, grid_review
 
+terminal_frames = []
+workflow = None
+
+
+def checked(payload):
+    global workflow
+    result = json.loads(payload)
+    if not workflow:
+        return payload
+    candidate, workflow = workflow, None
+    if grid_review.verified(tables['input'], terminal_frames, result['steps']):
+        workflow = candidate
+        return payload
+    result.update(steps=[], observations=[], gaps=[])
+    result['warnings'].append("Final worksheet not verified. Show the complete result clearly at the end of the clip.")
+    return json.dumps(result)
+
+
 class NeedOCR(BaseException):
     pass
 
@@ -33,16 +51,19 @@ def present(result):
 
 
 def handle(payload):
-    global tables, workflow
+    global tables, workflow, terminal_frames
     item = json.loads(payload)
     if 'file' in item:
         with open('/sheet', 'rb') as sheet:
             table = intake.parse(sheet.read(), item['file'])
         if not item.get('run'):
+            terminal_frames = []
             tables = {'input': table}
             workflow = None
             return json.dumps({'rows': len(table['rows']), 'columns': table['columns']})
     if item.get('run'):
+        if not workflow:
+            raise ValueError('No verified workflow')
         source = tables
         if 'file' in item:
             missing = [c for c in tables['input']['columns'] if c not in table['columns']]
@@ -55,11 +76,16 @@ def handle(payload):
             csv.write(intake.csv_bytes(output))
         return json.dumps({'columns': output['columns'], 'rows': output['rows'][:100],
                            'count': len(output['rows']), 'warnings': result.get('warnings', [])})
+    workflow = None
     meta = {'duration': item['duration']}
     if 'edits' in item:
-        return present(local_vision.propose(meta, tables, item['edits']))
+        return checked(present(local_vision.propose(meta, tables, item['edits'])))
 
     frames = item['frames']
+    if not item.get('prior'):
+        terminal_frames = []
+        if frames and 0 <= item['duration']-frames[-1]['time'] <= .25:
+            terminal_frames = [item['cache'][str(i)] for i in range(len(frames))]
     ids = {f['image']: i for i, f in enumerate(frames)}
     def read(image, *, enlarge=False):
         key = str(ids[image]) + ('z' if enlarge else '')
@@ -93,6 +119,6 @@ def handle(payload):
             observation = dict(timestamp_end=last['time'], evidence=detail,
                                rows_after=len(output['rows']), step_count=len(steps),
                                proposed_operation=steps[-1]['operation'])
-            return json.dumps(dict(steps=steps, readings=readings, observations=[observation],
-                                   warnings=[warning], gaps=[]))
-    return present(result)
+            return checked(json.dumps(dict(steps=steps, readings=readings, observations=[observation],
+                                   warnings=[warning], gaps=[])))
+    return checked(present(result))
