@@ -85,7 +85,8 @@ function add(parent,tag,value) {
 }
 function describe(s) {
   switch(s.operation) {
-    case 'filter': return 'Keep rows where '+s.column+' '+s.operator+' '+s.value;
+    case 'drop_duplicates': return 'Keep first row per '+s.columns.join(', ');
+    case 'filter': return 'Keep rows where '+s.column+' '+s.operator.replaceAll('_',' ')+' '+s.value;
     case 'calculate': return 'Calculate '+s.column+' = '+s.expression.replace(/col\("([^"]+)"\)/g,'$1');
     case 'conditional': return 'Set '+s.column+' to '+s.then+' if '+s.source+' '+s.operator.replaceAll('_',' ')+' '+s.value+', otherwise '+s.else;
     case 'group_by': return 'Group by '+s.columns.join(', ')+' · '+s.aggregations.map(a=>a.function+' of '+a.column).join(', ');
@@ -149,6 +150,7 @@ function editor(parent,reading,session) {
     input.value = reading[key] || '';
     input.oninput = ()=>{
       reading[key] = input.value;
+      $('#steps .choices')?.remove();
       session.runnable = false;
       invalidate();
       $('#run').disabled = true;
@@ -168,6 +170,23 @@ function present(session,result) {
   $('#warning').textContent = warnings.join(' ');
   $('#reviewTitle').textContent = steps.length?'Review '+steps.length+' steps':'Check readings';
   let index=0;
+  if (result.choices?.length) {
+    const list = add($('#steps'),'li','');
+    list.className = 'choices';
+    add(list,'strong','Which rule did you use?');
+    result.choices.forEach((option,choice)=>{
+      const button = add(list,'button',option.map(describe).join(' → '));
+      button.type='button';
+      button.onclick=async()=>{
+        busy(true);
+        list.querySelectorAll('button').forEach(b=>b.disabled=true);
+        try {
+          const draft = await session.python('Checking choice',{choice});
+          if (session===job) present(session,draft);
+        } catch(error) { reportError(session,error); }
+      };
+    });
+  }
   for (const reading of readings) {
     const row = add($('#steps'),'li','');
     const frame = session.frames.get(reading.time);
@@ -189,7 +208,7 @@ function present(session,result) {
     $('#warning').textContent = 'Could not link all steps to their source frames. Review the readings.';
   }
   status.className='';
-  status.textContent = session.runnable?'Read '+readings.length+' frames · '+steps.length+' steps ready.':
+  status.textContent = result.choices?.length?'Choose a rule to continue.':session.runnable?'Read '+readings.length+' frames · '+steps.length+' steps ready.':
     readings.some(r=>r.heading || r.controls)?'Unsupported or incomplete step. Check the flagged frames and edit the readings.':
     'No spreadsheet text found. Try a closer recording with visible controls.';
   busy(false);
@@ -208,14 +227,6 @@ $('#read').onclick = async ()=>{
     status.textContent = 'Loading PaddleOCR and the spreadsheet engine…';
     const ocr = worker(session,'ocr.worker.js');
     const python = session.python = worker(session,'reader.worker.js');
-    const [,,input] = await Promise.all([
-      ocr('PaddleOCR startup',{init:true},120000),
-      python('Python startup',{init:true},120000),
-      stage(signal,'Loading spreadsheet',()=>spreadsheet(own()?$('#sheet').files[0]:null))
-    ]);
-    const info = await python('Reading spreadsheet',input);
-    $('#info').textContent = info.rows+' rows · '+info.columns.length+' columns';
-    status.textContent = 'Sampling video frames…';
     const blob = own() ? $('#movie').files[0] : await stage(signal,'Recording download',async()=>{
       const response = await fetch(video.src,{signal});
       if (!response.ok) throw Error('Cannot load the recording.');
@@ -223,13 +234,20 @@ $('#read').onclick = async ()=>{
     });
     const source = session.url = URL.createObjectURL(blob);
     const sample = time=>stage(signal,'Video decoding',()=>sampleFrames(source,time,{fast:true}),45000);
-    const duration = await stage(signal,'Video metadata',()=>new Promise((resolve,reject)=>{
+    const [,,info,frames,duration] = await Promise.all([
+      ocr('PaddleOCR startup',{init:true},120000),
+      python('Python startup',{init:true},120000),
+      stage(signal,'Loading spreadsheet',()=>spreadsheet(own()?$('#sheet').files[0]:null)),
+      sample(null),
+      stage(signal,'Video metadata',()=>new Promise((resolve,reject)=>{
       const probe = document.createElement('video');
       probe.onloadedmetadata = ()=>resolve(probe.duration);
       probe.onerror = ()=>reject(Error('Cannot decode this recording. Try an H.264 MP4.'));
       probe.src = source;
-    }));
-    const frames = await sample(null);
+      }))
+    ]);
+    const parsed = await python('Reading spreadsheet',info);
+    $('#info').textContent = parsed.rows+' rows · '+parsed.columns.length+' columns';
     if (!Number.isFinite(duration)) throw Error('Cannot determine video duration.');
     session.duration = duration;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

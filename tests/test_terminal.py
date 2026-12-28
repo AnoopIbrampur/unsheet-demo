@@ -27,4 +27,21 @@ class TestGate(unittest.TestCase):
         self.assertTrue(self.check([self.a,self.b,self.b])['steps'])
         out=json.loads(bridge.handle('{"duration":5,"edits":[{"time":0,"heading":"","controls":"","subtitle":""}]}'))
         self.assertFalse(out['steps']);self.assertIsNone(bridge.workflow)
+
+    def test_choice_is_checked_and_single_use(self):
+        bridge.terminal_frames=[self.a,self.b,self.b]
+        bridge.pending=([{'time':2}],[(self.steps,'sorted')])
+        bridge.workflow=None
+        with self.assertRaises(ValueError):
+            bridge.handle('{"choice":-1}')
+        self.assertEqual(json.loads(bridge.handle('{"choice":0}'))['steps'],self.steps)
+        with self.assertRaises(ValueError):
+            bridge.handle('{"choice":0}')
+
+    def test_choice_cannot_override_final_state(self):
+        bridge.terminal_frames=[self.a,self.b,self.a]
+        bridge.pending=([{'time':2}],[(self.steps,'sorted')])
+        self.assertFalse(json.loads(bridge.handle('{"choice":0}'))['steps'])
+        self.assertIsNone(bridge.workflow)
+
 unittest.main()

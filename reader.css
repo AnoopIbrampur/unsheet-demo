@@ -68,3 +68,5 @@ input,textarea{font-size:16px}
 #steps .jump:hover{background:var(--tint)}
 #steps .jump{border:1px solid var(--line)}
 #resultTitle{overflow-wrap:anywhere;max-width:100%}
+#steps .choices {display:grid;gap:10px;grid-template-columns:1fr}
+#steps .choices button {white-space:normal;height:auto;text-align:left;padding:12px;overflow-wrap:anywhere}

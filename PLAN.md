@@ -70,3 +70,9 @@ Reader 0d12a57, upstream 6c9b2e8. Same 50 native recordings verified by file has
 A separate synthetic HTML grid plan (SHA-256 c2d97a4dab5ac2d100e29646c7cd177a89f54c921c6a942d2b3db925d7cd63a5) produced 36/50 exact tables and 34/50 exact workflows with five first-pass browser timeouts. After retrying only those timeouts, 40/50 tables and 37/50 workflows matched. All ten compute-then-sort/filter examples declined. Synthetic results do not establish generalization on native Excel. The native fresh set is still awaiting foreground access. No human holdout used.
 
 Run the terminal guard checks with PYTHONPATH=.:engine python3 tests/test_terminal.py.
+
+### Multistep cycle
+
+The local browser reader now extends an explicit formula when an intermediate worksheet supports a subsequent filter or sort. Competing explanations are ranked by observed transitions then length. Equal-ranked alternatives require a selection and a fresh terminal check. Candidates remain bounded to small visible spreadsheets. Thresholds between observed numbers can remain ambiguous even with one proposal.
+
+Known development inputs only. Replaying archived OCR through the updated interpreter yielded 46 exact and 4 needing confirmation on the 50 synthetic cases, and 27 exact, 3 needing confirmation, 20 declines on 50 prior Excel clips. The intended option was present for all seven ties. Ten selected end-to-end browser checks (five native and five synthetic) had seven exact workflows, two needing confirmation and one unverified ending rejected. Chrome confirmed the Team filter on native case 22 after selection. Median read time was 10.87 s compared to 15.85 s on the same archived cases. A second worker was slower and was removed. Memory pressure and timing vary. These checks do not measure the sealed fresh Excel cohort.

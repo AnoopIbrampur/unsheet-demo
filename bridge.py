@@ -4,6 +4,7 @@ from unittest.mock import patch
 from unsheet import local_vision, mac_vision, engine, intake, grid_review
 
 terminal_frames = []
+pending = None
 workflow = None
 
 
@@ -50,9 +51,30 @@ def present(result):
                        'gaps': [] if result.get('partial') else result.get('gap_times', [])})
 
 
+def grid_draft(readings, choice):
+    global workflow
+    steps, detail = choice
+    workflow = grid_review.flow(tables['input']['columns'], steps)
+    last = readings[-1]
+    last.update(heading='Verified worksheet changes', subtitle=detail)
+    output = grid_review.simulate(tables['input'], steps)
+    obs = dict(timestamp_end=last['time'], evidence=detail, rows_after=len(output['rows']),
+               step_count=len(steps), proposed_operation=steps[-1]['operation'])
+    return checked(json.dumps(dict(steps=steps, readings=readings, observations=[obs],
+        warnings=['Review the inferred rules before reuse. Other conditions may fit these rows.'], gaps=[])))
+
+
 def handle(payload):
-    global tables, workflow, terminal_frames
+    global tables, workflow, terminal_frames, pending
     item = json.loads(payload)
+    if 'choice' in item:
+        index = item['choice']
+        if not pending or type(index) is not int or not 0 <= index < len(pending[1]):
+            raise ValueError('Choose a current workflow option.')
+        readings, options = pending
+        pending = None
+        return grid_draft(readings, options[index])
+    pending = None
     if 'file' in item:
         with open('/sheet', 'rb') as sheet:
             table = intake.parse(sheet.read(), item['file'])
@@ -101,24 +123,20 @@ def handle(payload):
     if item.get('prior') and not result.get('partial'):
         merged = sorted(item['prior'] + result['readings'], key=lambda r:r['time'])
         result = local_vision.propose(meta, tables, merged)
-    # Only fall back for otherwise unreadable sheets or incomplete pivot panes.
     readings = result['readings']
-    if (not result.get('workflow') and not item.get('prior') and readings
-            and all(r['heading'] in ('', 'Review PivotTable') for r in readings)):
-        boxes = [item['cache'][str(i)] for i in range(len(frames))]
-        proposal = grid_review.infer(tables['input'], boxes)
-        if proposal:
-            steps, detail = proposal
-            workflow = grid_review.flow(tables['input']['columns'], steps)
-            last = readings[-1]
-            last.update(heading='Inferred from worksheet changes', subtitle=detail)
-            warning = (f"{last['time']:.1f}s · Review inferred steps before reuse. "
-                       "Other keys or conditions may produce the same rows. "
-                       "Editing rebuilds from explicit controls only.")
-            output = grid_review.simulate(tables['input'], steps)
-            observation = dict(timestamp_end=last['time'], evidence=detail,
-                               rows_after=len(output['rows']), step_count=len(steps),
-                               proposed_operation=steps[-1]['operation'])
-            return checked(json.dumps(dict(steps=steps, readings=readings, observations=[observation],
-                                   warnings=[warning], gaps=[])))
+    explicit = (result.get('workflow') or {}).get('steps')
+    safe = all(r['heading'] in ('', 'Review PivotTable', 'Calculated column') for r in readings)
+    if terminal_frames and readings and safe and not item.get('prior') and not result.get('partial'):
+        choices = grid_review.alternatives(tables['input'],terminal_frames,explicit)
+        if not choices and not explicit and all(r['heading'] in ('','Review PivotTable') for r in readings):
+            pivot = grid_review.pivot(tables['input'],terminal_frames[-1])
+            if pivot:
+                choices = [pivot]
+        if len(choices)>1:
+            pending = readings, choices
+            return json.dumps(dict(steps=[],readings=readings,observations=[],gaps=[],
+                choices=[steps for steps,_ in choices],
+                warnings=['Multiple rules produce the same table. Choose the intended rule before running.']))
+        if choices:
+            return grid_draft(readings,choices[0])
     return checked(present(result))
