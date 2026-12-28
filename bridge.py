@@ -51,6 +51,19 @@ def present(result):
                        'gaps': [] if result.get('partial') else result.get('gap_times', [])})
 
 
+def confirmed_lookup(readings, choices):
+    # A missing name box may leave a complete formula marked for review.
+    # Require the same formula and one unambiguous, fully verified lookup.
+    if len(choices)!=1:
+        return False
+    steps,detail=choices[0]
+    if len(steps)!=1 or steps[0]['operation']!='lookup':
+        return False
+    checks=[r['controls'].removeprefix('Formula: ').strip() for r in readings
+            if r['heading']=='Check formula bar']
+    return bool(checks) and all(c.startswith('=') and detail.startswith(c+' ·') for c in checks)
+
+
 def grid_draft(readings, choice):
     global workflow
     steps, detail = choice
@@ -60,8 +73,11 @@ def grid_draft(readings, choice):
     output = grid_review.simulate(tables['input'], steps)
     obs = dict(timestamp_end=last['time'], evidence=detail, rows_after=len(output['rows']),
                step_count=len(steps), proposed_operation=steps[-1]['operation'])
+    warnings=['Review the inferred rules before reuse. Other conditions may fit these rows.']
+    if steps[-1]['operation']=='drop_duplicates':
+        warnings.append('A later sort that left the rows in the same order cannot be verified. Check the desired order before reuse.')
     return checked(json.dumps(dict(steps=steps, readings=readings, observations=[obs],
-        warnings=['Review the inferred rules before reuse. Other conditions may fit these rows.'], gaps=[])))
+        warnings=warnings, gaps=[])))
 
 
 def handle(payload):
@@ -125,9 +141,12 @@ def handle(payload):
         result = local_vision.propose(meta, tables, merged)
     readings = result['readings']
     explicit = (result.get('workflow') or {}).get('steps')
-    safe = all(r['heading'] in ('', 'Review PivotTable', 'Calculated column') for r in readings)
+    check_bar = any(r['heading']=='Check formula bar' for r in readings)
+    safe = all(r['heading'] in ('', 'Review PivotTable', 'Calculated column', 'Check formula bar') for r in readings)
     if terminal_frames and readings and safe and not item.get('prior') and not result.get('partial'):
         choices = grid_review.alternatives(tables['input'],terminal_frames,explicit)
+        if check_bar and not confirmed_lookup(readings,choices):
+            return checked(present(result))
         if not choices and not explicit and all(r['heading'] in ('','Review PivotTable') for r in readings):
             pivot = grid_review.pivot(tables['input'],terminal_frames[-1])
             if pivot:

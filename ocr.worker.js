@@ -91,6 +91,7 @@ async function refine(canvas,lines,predict) {
        && funnel(canvas,b))b.filterControl=true;
   }
   const ids=lines.filter(b=>b.x<.035 && center(b)>top+.035 && b.h<.045 && /[a-z]/i.test(b.text));
+  await rereadEdges(canvas,lines,top,ids,predict);
   for(const b of lines.filter(b=>b.x>.05 && b.h>.044 && b.w<.05 && /^\d+$/.test(b.text)).slice(0,3)){
     const rows=ids.map(center).filter(y=>y>b.y && y<b.y+b.h).sort((a,b)=>a-b);
     if(rows.length<2 || rows.length>4)continue;
@@ -164,4 +165,52 @@ function singleGlyph(canvas,b,y,pitch){
   }
   return left>0 && right<W-1 && top>0 && bottom<H-1 &&
     right-left<.5*H && bottom-top>.32*H && bottom-top<.75*H;
+}
+// A fill handle can be decoded as a trailing digit. Re-read only numeric
+// cells touching a green vertical selection edge, using the original pixels.
+async function rereadEdges(canvas,lines,top,ids,predict){
+  const w=canvas.width,h=canvas.height;
+  const p=canvas.getContext('2d').getImageData(0,0,w,h).data;
+  const mid=b=>b.y+b.h/2;
+  const ys=ids.map(mid).sort((a,b)=>a-b);
+  const gaps=ys.slice(1).map((v,i)=>v-ys[i]).filter(d=>d>.015 && d<.05).sort((a,b)=>a-b);
+  if(gaps.length<2)return;
+  const pitch=gaps[Math.floor(gaps.length/2)];
+  const green=i=>p[i+1]>p[i]+18 && p[i+1]>p[i+2]+8;
+  let attempts=0;
+  for(const b of lines){
+    if(b.x<.08 || mid(b)<top+.04 || !/^-?\d+[!\]|1:]?$/.test(b.text) || b.h>pitch*2.15)continue;
+    if(!b.text.endsWith("1") && !/[!\]|:]$/.test(b.text))continue;
+    const row=ys.find(y=>Math.abs(y-mid(b))<pitch*.42);
+    if(!row)continue;
+    const Y=Math.round(row*h), H=Math.round(h*pitch*.45);
+    const left=Math.round(b.x*w)-3, right=Math.round((b.x+b.w)*w);
+    if(Y-H<0 || Y+H>=h || right+4>=w)continue;
+    let edge=0;
+    for(let x=right+3;x>Math.max(left+5,right-11);x--){
+      let hits=0;
+      for(let y=Y-H;y<=Y+H;y++)if(green(4*(y*w+x)))hits++;
+      if(hits>H)edge=x;
+    }
+    if(!edge || ++attempts>4)continue; edge-=1;
+    const block=new OffscreenCanvas(edge-left,2*H);
+    const ctx=block.getContext('2d');
+    ctx.drawImage(canvas,-left,H-Y);
+    const pix=ctx.getImageData(0,0,block.width,block.height);
+    for(let i=0;i<pix.data.length;i+=4){
+      const v=pix.data[i+1];
+      pix.data[i]=pix.data[i+1]=pix.data[i+2]=v>145?255:v;
+    }
+    ctx.putImageData(pix,0,0);
+    const tile=new OffscreenCanvas(block.width*3+60,block.height*3+40);
+    const c=tile.getContext('2d');
+    c.fillStyle='white';c.fillRect(0,0,tile.width,tile.height);
+    c.drawImage(block,30,20,block.width*3,block.height*3);
+    const found=await predict(tile);
+    if(found.length!==1 || found[0].confidence<.9 || !/^-?\d+$/.test(found[0].text))continue;
+    const value=found[0].text;
+    if(b.text===value+'1' || (b.text.slice(0,-1)===value && /[!\]|:]$/.test(b.text))){
+      b.text=value;b.confidence=found[0].confidence;
+    }
+  }
 }

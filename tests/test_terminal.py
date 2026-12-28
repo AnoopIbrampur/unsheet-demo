@@ -6,6 +6,14 @@ def sheet(rows):
             for j,row in enumerate([['A','B','C'],['City','Cost'],*rows])
             for i,v in enumerate(row)]
 class TestGate(unittest.TestCase):
+    def test_lookup_needs_exact_formula(self):
+        r=[dict(heading='Check formula bar',controls='Formula: =XLOOKUP(A2,B:B,C:C)')]
+        match=([dict(operation='lookup')],'=XLOOKUP(A2,B:B,C:C) · verified')
+        self.assertTrue(bridge.confirmed_lookup(r,[match]))
+        self.assertFalse(bridge.confirmed_lookup(r,[match,match]))
+        r[0]['controls']='Formula: =XLOOKUP(A2,B:B,D:D)'
+        self.assertFalse(bridge.confirmed_lookup(r,[match]))
+
     def setUp(self):
         self.t=dict(columns=['City','Cost'],rows=[['A',7],['B',3]])
         self.a=sheet([['A','7'],['B','3']])
