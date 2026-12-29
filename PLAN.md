@@ -105,4 +105,4 @@ Next: trace which stage of grid_review.py rejects the 9 short-sheet declines wit
 
 Readers 839cab1 (public) and 8f6878c (new) were sealed with ten new subjects. Tables: 45/50 against 46/50 on benchmark-style cases, 38/60 against 49/60 on natural tasks, 14/24 against 16/24 on long worksheets. No recording went from correct to not correct. Supported rules gave no wrong replacement sheets. Case 079, a filter on two categories, was read by both as a numeric filter and gave 2 wrong replacement sheets. The filter icon was visible on another column.
 
-Next: reject a filter rule when the visible filter icon sits on a different column. Then the misread letters in category cells (5 of 7 short declines) and the 6 long-sheet declines, whose cause is not established. Measure any fix on a new sealed set.
+Next: reject a filter rule when the visible filter icon sits on a different column. Then the misread letters in category cells (5 of 7 short declines, confirmed by correcting a copy) and the 6 long-sheet declines, whose cause is not established. Measure any fix on a new sealed set.

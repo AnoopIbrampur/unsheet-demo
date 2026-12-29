@@ -47,7 +47,7 @@ Two studies each used 138 new scripted Excel recordings. The cases, answers and 
 
 The rest were declined or needed a choice between rules. Only the gain on natural tasks is large enough that chance is an unlikely explanation.
 
-Each short recording was then tried on three new spreadsheets. For supported rules, none of the 330 came out wrong. One recording filtered on two departments, which the reader does not support. It proposed a fee limit that fit the recording by coincidence and gave wrong tables on two of three new files. Check that each proposed step names the column you used.
+Each short recording was then tried on three new spreadsheets. For supported rules that made 330 sheets. The current reader got 285 right, 40 of them after a cutoff answer. The other 45 gave no result because the recording was declined or needed a choice. None came out wrong. One recording filtered on two departments, which the reader does not support. It proposed a fee limit that fit the recording by coincidence and gave wrong tables on two of three new files. Check that each proposed step names the column you used.
 
 An earlier score of 96/100 came from recordings used during development. All recordings are scripted, fictional and from one Mac. [See the methodology and limitations](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md).
 
