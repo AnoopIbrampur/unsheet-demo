@@ -105,6 +105,6 @@ Next: trace which stage of grid_review.py rejects the 9 short-sheet declines wit
 
 Readers 839cab1 (public) and 8f6878c (new) were sealed with ten new subjects. Tables: 45/50 against 46/50 on benchmark-style cases, 38/60 against 49/60 on natural tasks, 14/24 against 16/24 on long worksheets. No recording went from correct to not correct. Supported rules gave no wrong replacement sheets. Case 079, a filter on two categories, was read by both as a numeric filter and gave 2 wrong replacement sheets. The filter icon was visible on another column.
 
-Fixed afterwards on development data: filter buttons are read by shape and a rule on another column is rejected, the formula bar's expand arrow is left out of the formula, a filter seen before scrolling counts, and toolbar letters are not taken for column letters. Rereading 426 earlier recordings gave no worse result and no wrong table.
+Fixed afterwards on development data: filter buttons are read by shape and a rule on another column is rejected, the formula bar's expand arrow is left out of the formula, a filter seen before scrolling counts, and column letters have to appear in order, so toolbar buttons are not taken for them. Rereading 426 earlier recordings gave no worse result and no wrong table.
 
 Next: the misread letters in category cells (5 of 7 short declines, confirmed by correcting a copy). Then measure all of these on a new sealed set.
