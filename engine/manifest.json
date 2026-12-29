@@ -1,5 +1,5 @@
 {
-  "commit": "47d23ffe5188883bb6bf00f811c72d2d077ba739",
+  "commit": "24a1afba4c717ce327646b3106399f8e08b8d1df",
   "files": {
     "engine/unsheet/__init__.py": {
       "source": "unsheet/__init__.py",
@@ -23,7 +23,7 @@
     },
     "engine/unsheet/excel_evidence.py": {
       "source": "unsheet/excel_evidence.py",
-      "sha256": "5aa306d63b1504059edfdb6e7f986648c5a311ae614dc79727566d2abb9d6ebd"
+      "sha256": "7ed583f00bff8be8efe6e8133d4baf49e6d1a53ef14113d85efa099e4aa27969"
     },
     "engine/unsheet/pivot_evidence.py": {
       "source": "unsheet/pivot_evidence.py",
