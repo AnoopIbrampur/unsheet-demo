@@ -186,8 +186,9 @@ async function rereadEdges(canvas,lines,top,ids,predict){
   const green=i=>p[i+1]>p[i]+10 && p[i+1]>p[i+2]+3;
   let attempts=0;
   for(const b of lines){
-    if(b.x<.08 || mid(b)<top+.04 || !/^-?\d+[!.\]|1:]?$/.test(b.text) || b.h>pitch*2.15)continue;
-    if(b.h<pitch*1.45 && !b.text.endsWith("1") && !/[!.\]|:]$/.test(b.text))continue;
+    if(b.x<.08 || mid(b)<top+.04 || !/^-?\d+[!.\]|1:lI]?$/.test(b.text) || b.h>pitch*2.15)continue;
+    const unsure=b.confidence<.9;
+    if(b.h<pitch*1.45 && !unsure && !b.text.endsWith("1") && !/[!.\]|:lI]$/.test(b.text))continue;
     const row=ys.find(y=>Math.abs(y-mid(b))<pitch*.42);
     if(!row)continue;
     const Y=Math.round(row*h), H=Math.round(h*pitch*.45);
@@ -221,7 +222,7 @@ async function rereadEdges(canvas,lines,top,ids,predict){
       if(value===b.text)break;
       const collapsed=b.h>=pitch*1.45 && found[0].confidence>.98 &&
         value.length===b.text.length+1 && value.slice(0,-1)===b.text && value.at(-1)===b.text.at(-1);
-      if(collapsed || b.text===value+'1' || (b.text.slice(0,-1)===value && /[!.\]|:]$/.test(b.text))){
+      if(collapsed || b.text===value+'1' || (b.text.slice(0,-1)===value && (unsure || /[!.\]|:lI]$/.test(b.text)))){
         b.text=value;b.confidence=found[0].confidence;
         break;
       }
