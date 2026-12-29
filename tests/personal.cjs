@@ -84,7 +84,7 @@ sys.stdout.buffer.write(workbook(xml))
     await page.setInputFiles('#movie',movie(['-f','lavfi','-i','color=white:size=640x360:duration=2','-c:v','libx264']));
     await page.click('#read');
     await finish();
-    assert.match(await page.innerText('#status'),/No spreadsheet text/);
+    assert.match(await page.innerText('#status'),/No supported rule/);
     assert(await page.isDisabled('#run'));
     console.log('PASS blank recording shows no text message');
   }
