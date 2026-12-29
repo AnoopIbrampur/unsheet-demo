@@ -238,4 +238,11 @@ def handle(payload):
                 warnings=['Multiple rules produce the same table. Choose the intended rule before running.']))
         if choices:
             return grid_draft(readings,choices[0],len(explicit or []))
+        hidden = partial.out_of_view(tables['input'],terminal_frames)
+        if hidden and not explicit:
+            declined = json.loads(checked(present(result)))
+            if not declined['steps']:
+                declined['hint'] = (f"The filter kept {hidden[0]} of {hidden[1]} rows, but the rows it hid were never on screen. "
+                                    "Record it again and scroll down until the row numbers skip.")
+            return json.dumps(declined)
     return checked(present(result))

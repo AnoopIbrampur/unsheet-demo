@@ -283,8 +283,8 @@ function present(session,result) {
   relabel(session);
   status.className='';
   status.textContent = result.choices?.length?'Choose a rule to continue.':session.runnable?'Read '+readings.length+' frames · '+steps.length+' steps ready.':
-    readings.some(r=>r.heading || r.controls)?'Unsupported or incomplete step. Check the flagged frames and edit the readings.':
-    'No supported rule explains this recording. It may use a step Unsheet cannot read yet, or the text may be too small.';
+    result.hint || (readings.some(r=>r.heading || r.controls)?'Unsupported or incomplete step. Check the flagged frames and edit the readings.':
+    'No supported rule explains this recording. It may use a step Unsheet cannot read yet, or the text may be too small.');
   busy(false);
 }
 
