@@ -47,7 +47,17 @@ input::file-selector-button{border:0;border-radius:5px;color:var(--green);backgr
 #output{max-height:410px;overflow:auto}
 #output :is(td,th){display:table-cell;padding:8px 12px;text-align:left}
 #download{text-decoration:underline}
-:is(#strip,#warning,#steps,#runMessage):empty{display:none}
+#download:not([href]),#output:empty{display:none}
+:is(#strip,#warning,#steps,#runMessage,#question):empty{display:none}
+#steps li.open{display:block}
+.cutoff{border:1px solid #cbd9cf;border-radius:12px;background:#f8faf6;padding:15px}
+.cutoff p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.cutoff p[role=alert]:not(:empty){color:#834109}
+.cutoff div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px}
+.cutoff :is(select,input){width:auto;margin:0;min-height:44px;border:1px solid #c4d4ca;border-radius:8px;background:white;color:var(--ink);font:inherit;padding:9px}
+.cutoff input{flex:0 1 130px}
+.cutoff button{min-height:44px;padding-inline:15px}
+.cutoff button[type=submit]{background:var(--green);color:white}
 :focus-visible{outline:3px solid #347057;outline-offset:2px}
 @media(min-width:961px){.workspace>section:first-child{position:sticky;top:12px}}
 @media(max-width:960px){.workspace{grid-template-columns:1fr}}

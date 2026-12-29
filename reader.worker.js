@@ -26,7 +26,8 @@ self.onmessage = async ({data}) => {
     }
     try {
       const result = JSON.parse(handle(JSON.stringify(data)));
-      if (data.run) {
+      // A run that stops to ask a question has no table to export.
+      if (data.run && !result.questions) {
         result.csv = py.FS.readFile('/export');
         py.FS.unlink('/export');
       }

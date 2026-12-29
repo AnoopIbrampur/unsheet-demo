@@ -1,5 +1,5 @@
 {
-  "commit": "eb22297812459ed3f2255c348a23b1bcd5a78102",
+  "commit": "18a1d8fb6cc9ad86e9031b61a4c31dbc9f6ec2c2",
   "files": {
     "engine/unsheet/__init__.py": {
       "source": "unsheet/__init__.py",
@@ -7,7 +7,7 @@
     },
     "engine/unsheet/engine.py": {
       "source": "unsheet/engine.py",
-      "sha256": "5b2524fb52543b097e23e286cdd43ecfc3ea0e463951bb40a67e26d3883039f5"
+      "sha256": "0a1a8fd77b69c008134a44cea9356523f991ffa8d93ccf092d340cc56606cc43"
     },
     "engine/unsheet/providers.py": {
       "source": "unsheet/providers.py",
@@ -55,7 +55,15 @@
     },
     "engine/unsheet/grid_review.py": {
       "source": "unsheet/grid_review.py",
-      "sha256": "17cbb9748a69c19c6ad66809383b0110248c4d54d0eab13526d94fe2d6b9a2ac"
+      "sha256": "c1551d965b682ec9fcc1d24e5428c7e49fc67ae427051d3d5d3f4ac27ffe0378"
+    },
+    "engine/unsheet/partial.py": {
+      "source": "unsheet/partial.py",
+      "sha256": "6859de53aded67d56f5aefe21de1fd69f2571a3bf3a4666b0fca359e630b7b76"
+    },
+    "engine/unsheet/reuse.py": {
+      "source": "unsheet/reuse.py",
+      "sha256": "0cd2b0f4285ad3adb6c0c58204441ab6dd81fb667a9dbfc70dc1b71b4b02fb86"
     },
     "samples/formula.mp4": {
       "source": "docs/media/formula-recording.mp4",

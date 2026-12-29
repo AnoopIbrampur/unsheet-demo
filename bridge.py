@@ -1,25 +1,49 @@
 import json
 from contextlib import nullcontext
 from unittest.mock import patch
-from unsheet import local_vision, mac_vision, engine, intake, grid_review
+from unsheet import local_vision, mac_vision, engine, intake, grid_review, partial, reuse
 
 terminal_frames = []
 pending = None
 workflow = None
+cutoffs = []
 
 
-def checked(payload):
-    global workflow
+def proven(steps):
+    """Require the whole visible ending. A long worksheet also reports how much was visible."""
+    if grid_review.verified(tables['input'], terminal_frames, steps):
+        return {}
+    return partial.evidence(tables['input'], terminal_frames, steps)
+
+
+def checked(payload, guessed=None):
+    """guessed is the first step inferred from row changes, not read from a control."""
+    global workflow, cutoffs
+    cutoffs = []
     result = json.loads(payload)
     if not workflow:
         return payload
     candidate, workflow = workflow, None
-    if grid_review.verified(tables['input'], terminal_frames, result['steps']):
+    coverage = proven(result['steps'])
+    if coverage is not None:
         workflow = candidate
-        return payload
+        if coverage:
+            result['coverage'] = coverage
+            unclear = f" The text on {coverage['unclear']} of them was unclear." if coverage['unclear'] else ''
+            result['warnings'].append(f"{coverage['seen']} of {coverage['total']} result rows were on screen and fit these steps."
+                                      f"{unclear} Check the rest of the output before relying on it.")
+        if guessed is not None:
+            cutoffs = (partial.gaps(tables['input'], terminal_frames, workflow['steps'], guessed) if coverage
+                       else reuse.gaps(workflow, tables, guessed))
+            result['cutoffs'] = described(cutoffs)
+        return json.dumps(result)
     result.update(steps=[], observations=[], gaps=[])
     result['warnings'].append("Final worksheet not verified. Show the complete result clearly at the end of the clip.")
     return json.dumps(result)
+
+
+def described(gaps):
+    return [dict(g, suggestions=reuse.suggestions(g)) for g in gaps]
 
 
 class NeedOCR(BaseException):
@@ -64,7 +88,7 @@ def confirmed_lookup(readings, choices):
     return bool(checks) and all(c.startswith('=') and detail.startswith(c+' ·') for c in checks)
 
 
-def grid_draft(readings, choice):
+def grid_draft(readings, choice, guessed=0):
     global workflow
     steps, detail = choice
     workflow = grid_review.flow(tables['input']['columns'], steps)
@@ -77,19 +101,29 @@ def grid_draft(readings, choice):
     if steps[-1]['operation']=='drop_duplicates':
         warnings.append('A later sort that left the rows in the same order cannot be verified. Check the desired order before reuse.')
     return checked(json.dumps(dict(steps=steps, readings=readings, observations=[obs],
-        warnings=warnings, gaps=[])))
+        warnings=warnings, gaps=[])), guessed)
 
 
 def handle(payload):
-    global tables, workflow, terminal_frames, pending
+    global tables, workflow, terminal_frames, pending, cutoffs
     item = json.loads(payload)
+    if 'cutoff' in item:
+        if not workflow:
+            raise ValueError('No verified workflow')
+        answer = item['cutoff']
+        candidate, left = reuse.settle(workflow, cutoffs, answer.get('step'), answer.get('operator'), answer.get('value'))
+        # The answer must still explain every verified row of the recording.
+        if proven(candidate['steps']) is None:
+            raise ValueError("That cutoff doesn't match the recording.")
+        workflow, cutoffs = candidate, left
+        return json.dumps(dict(steps=workflow['steps'], cutoffs=described(cutoffs)))
     if 'choice' in item:
         index = item['choice']
         if not pending or type(index) is not int or not 0 <= index < len(pending[1]):
             raise ValueError('Choose a current workflow option.')
-        readings, options = pending
+        readings, options, guessed = pending
         pending = None
-        return grid_draft(readings, options[index])
+        return grid_draft(readings, options[index], guessed)
     pending = None
     if 'file' in item:
         with open('/sheet', 'rb') as sheet:
@@ -98,23 +132,33 @@ def handle(payload):
             terminal_frames = []
             tables = {'input': table}
             workflow = None
+            cutoffs = []
             return json.dumps({'rows': len(table['rows']), 'columns': table['columns']})
     if item.get('run'):
         if not workflow:
             raise ValueError('No verified workflow')
-        source = tables
+        source, applied, notes = tables, workflow, []
         if 'file' in item:
             missing = [c for c in tables['input']['columns'] if c not in table['columns']]
             if missing:
                 raise ValueError("Columns don't match. Missing " + ', '.join(missing))
             source = {'input': table}
-        result = engine.execute(workflow, source)
+            applied, notes = reuse.extend(workflow, tables)
+        # Rows below the window can depend on the cutoff in the recorded file too.
+        questions = reuse.undecided(applied, source, cutoffs)
+        if questions:
+            return json.dumps({'questions': questions})
+        if 'file' in item:
+            notes += [f"The recording never showed the exact {g['column']} cutoff. No row in this file depends on it."
+                      for g in cutoffs]
+        result = engine.execute(reuse.excel(applied), source)
         output = result['output']
         with open('/export', 'wb') as csv:
             csv.write(intake.csv_bytes(output))
         return json.dumps({'columns': output['columns'], 'rows': output['rows'][:100],
-                           'count': len(output['rows']), 'warnings': result.get('warnings', [])})
+                           'count': len(output['rows']), 'warnings': notes + result.get('warnings', [])})
     workflow = None
+    cutoffs = []
     meta = {'duration': item['duration']}
     if 'edits' in item:
         return checked(present(local_vision.propose(meta, tables, item['edits'])))
@@ -144,7 +188,8 @@ def handle(payload):
     check_bar = any(r['heading']=='Check formula bar' for r in readings)
     safe = all(r['heading'] in ('', 'Review PivotTable', 'Calculated column', 'Check formula bar') for r in readings)
     if terminal_frames and readings and safe and not item.get('prior') and not result.get('partial'):
-        choices = grid_review.alternatives(tables['input'],terminal_frames,explicit)
+        choices = (grid_review.alternatives(tables['input'],terminal_frames,explicit)
+                   or partial.alternatives(tables['input'],terminal_frames,explicit))
         if check_bar and not confirmed_lookup(readings,choices):
             return checked(present(result))
         if not choices and not explicit and all(r['heading'] in ('','Review PivotTable') for r in readings):
@@ -152,10 +197,10 @@ def handle(payload):
             if pivot:
                 choices = [pivot]
         if len(choices)>1:
-            pending = readings, choices
+            pending = readings, choices, len(explicit or [])
             return json.dumps(dict(steps=[],readings=readings,observations=[],gaps=[],
                 choices=[steps for steps,_ in choices],
                 warnings=['Multiple rules produce the same table. Choose the intended rule before running.']))
         if choices:
-            return grid_draft(readings,choices[0])
+            return grid_draft(readings,choices[0],len(explicit or []))
     return checked(present(result))

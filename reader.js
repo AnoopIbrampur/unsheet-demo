@@ -13,7 +13,7 @@ $('#unsupported').hidden = !!supported;
 function busy(active) {
   $('#cancel').hidden = !active;
   $('#read').hidden = active;
-  for (const control of document.querySelectorAll('[data-clip],input,textarea,#rebuild')) control.disabled = active;
+  for (const control of document.querySelectorAll('[data-clip],input,textarea,select,#rebuild,.cutoff button')) control.disabled = active;
   $('#read').disabled = !supported || (own() && !(upload && $('#sheet').files.length));
   $('#run').disabled = active || !job?.runnable;
   $('#rerun').disabled = active || !job?.runnable || !$('#next').files.length;
@@ -26,6 +26,7 @@ function invalidate() {
   $('#output').replaceChildren();
   $('#next').value = '';
   $('#runMessage').textContent = '';
+  $('#question').replaceChildren();
 }
 function stop() {
   video.pause();
@@ -94,6 +95,75 @@ function describe(s) {
     default: return JSON.stringify(s);
   }
 }
+const comparisons = [['greater_than_or_equal','at least'],['greater_than','more than'],
+  ['less_than_or_equal','at most'],['less_than','less than']];
+function between(gap) {
+  const [low,high] = [gap.hidden,gap.kept].sort((a,b)=>a-b);
+  return low+' and '+high;
+}
+// The recording proves an interval. Only the person who made it knows the cutoff.
+function askCutoff(parent,gap,done) {
+  const form = add(parent,'form','');
+  form.className = 'cutoff';
+  add(form,'strong','What was the '+gap.column+' cutoff?');
+  add(form,'p','The recording kept '+gap.kept+' and hid '+gap.hidden+'. The rule itself was never on screen.');
+  const row = add(form,'div','');
+  const pick = add(row,'select','');
+  pick.setAttribute('aria-label','Comparison');
+  for (const [value,label] of comparisons) {
+    if (value.startsWith('greater')!==(gap.keeps==='high')) continue;
+    add(pick,'option',label).value = value;
+  }
+  const input = add(row,'input','');
+  input.type = 'number';
+  input.step = 'any';
+  input.required = true;
+  input.setAttribute('aria-label',gap.column+' cutoff');
+  add(row,'button','Confirm').type = 'submit';
+  for (const s of gap.suggestions || []) {
+    const button = add(row,'button',comparisons.find(([v])=>v===s.operator)[1]+' '+s.value);
+    button.type = 'button';
+    button.className = 'suggestion';
+    button.onclick = ()=>{ pick.value = s.operator; input.value = s.value; form.requestSubmit(); };
+  }
+  const problem = add(form,'p','');
+  problem.setAttribute('role','alert');
+  form.onsubmit = async event=>{
+    event.preventDefault();
+    const session = job;
+    problem.textContent = '';
+    busy(true);
+    try {
+      const answer = {step:gap.step,operator:pick.value,value:Number(input.value)};
+      const update = await session.python('Checking cutoff',{cutoff:answer});
+      if (session!==job) return;
+      session.steps = update.steps;
+      session.cutoffs = update.cutoffs;
+      relabel(session);
+      busy(false);
+      await done?.();
+    } catch(error) {
+      if (session!==job) return;
+      busy(false);
+      problem.textContent = error.message.replace(/^.*?failed\. (\w+: )?/,'');
+      input.focus();
+    }
+  };
+  return form;
+}
+function label(session,index) {
+  const step = session.steps[index], gap = session.cutoffs.find(g=>g.step===index);
+  return (index+1)+'. '+(gap?'Keep rows where '+gap.column+' is '+(gap.keeps==='high'?'above':'below')+' a cutoff between '+between(gap)+' (not shown)':describe(step));
+}
+function relabel(session) {
+  for (const item of document.querySelectorAll('[data-step]')) item.textContent = label(session,Number(item.dataset.step));
+  $('#steps .open')?.remove();
+  if (session.cutoffs.length) {
+    const item = add($('#steps'),'li','');
+    item.className = 'open';
+    askCutoff(item,session.cutoffs[0]);
+  }
+}
 function reportError(session,error) {
   if (session!==job) return;
   if (/timed out/.test(error.message)) clear();
@@ -151,6 +221,7 @@ function editor(parent,reading,session) {
     input.oninput = ()=>{
       reading[key] = input.value;
       $('#steps .choices')?.remove();
+      $('#steps .open')?.remove();
       session.runnable = false;
       invalidate();
       $('#run').disabled = true;
@@ -163,6 +234,8 @@ function editor(parent,reading,session) {
 function present(session,result) {
   const {readings,observations,steps,warnings} = result;
   session.readings = readings;
+  session.steps = steps;
+  session.cutoffs = result.cutoffs || [];
   session.runnable = steps.length>0;
   $('#steps').replaceChildren();
   $('#empty').hidden = true;
@@ -196,7 +269,7 @@ function present(session,result) {
     const flagged = warnings.some(w=>w.startsWith(reading.time.toFixed(1)+'s'));
     if (steps.length && obs && 'rows_after' in obs) {
       const count = obs.step_count;
-      for (const step of steps.slice(index,index+count)) add(body,'strong',(++index)+'. '+describe(step));
+      for (let i=0; i<count && index<steps.length; i++) add(body,'strong',label(session,index)).dataset.step = index++;
     } else add(body,'strong',reading.heading || 'No readable action');
     if (flagged || (obs && !obs.proposed_operation) || /check|confirm|review/i.test(reading.subtitle)) add(body,'small','Check this frame').className='uncertain';
     const source = obs?.evidence || [reading.subtitle,reading.controls].filter(Boolean).join('\n');
@@ -207,6 +280,7 @@ function present(session,result) {
     session.runnable = false;
     $('#warning').textContent = 'Could not link all steps to their source frames. Review the readings.';
   }
+  relabel(session);
   status.className='';
   status.textContent = result.choices?.length?'Choose a rule to continue.':session.runnable?'Read '+readings.length+' frames · '+steps.length+' steps ready.':
     readings.some(r=>r.heading || r.controls)?'Unsupported or incomplete step. Check the flagged frames and edit the readings.':
@@ -317,7 +391,25 @@ async function run(file) {
   $('#runMessage').textContent = 'Running workflow…';
   try {
     const sheet = file ? await stage(session.controller.signal,'Loading spreadsheet',()=>spreadsheet(file)) : {};
-    const {columns,rows,count,csv,warnings} = await session.python('Running workflow',{...sheet,run:true});
+    const {columns,rows,count,csv,warnings,questions} = await session.python('Running workflow',{...sheet,run:true});
+    if (questions) {
+      const gap = questions[0], message = $('#runMessage'), name = file?.name || 'this spreadsheet';
+      // Never leave an earlier table under the new file's question.
+      if (download) URL.revokeObjectURL(download);
+      download = null;
+      $('#download').removeAttribute('href');
+      $('#output').replaceChildren();
+      $('#results').hidden = false;
+      $('#resultTitle').textContent = 'One answer needed · '+name;
+      status.textContent = 'One answer needed before this file can run.';
+      message.textContent = gap.rows===1 ? 'One row in '+name+' has a '+gap.column+' between '+between(gap)+'. The recording cannot say whether to keep it.'
+        : gap.rows+' rows in '+name+' have a '+gap.column+' between '+between(gap)+'. The recording cannot say whether to keep them.';
+      $('#question').replaceChildren();
+      askCutoff($('#question'),gap,()=>run(file));
+      busy(false);
+      $('#question input').focus();
+      return;
+    }
     const table = document.createElement('table');
     const header = table.createTHead().insertRow();
     for (const column of columns) add(header,'th',column);
