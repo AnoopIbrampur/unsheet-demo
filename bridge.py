@@ -75,13 +75,14 @@ def present(result):
                        'gaps': [] if result.get('partial') else result.get('gap_times', [])})
 
 
-def confirmed_lookup(readings, choices):
-    # A missing name box may leave a complete formula marked for review.
-    # Require the same formula and one unambiguous, fully verified lookup.
+def confirmed_formula(readings, choices):
+    # A missing name box or an unclear header may leave a complete formula marked
+    # for review. Require the same formula and one fully verified explanation.
     if len(choices)!=1:
         return False
     steps,detail=choices[0]
-    if len(steps)!=1 or steps[0]['operation']!='lookup':
+    formulas=[s['operation'] in ('lookup','calculate') for s in steps]
+    if not steps or not formulas[0] or sum(formulas)!=1:
         return False
     checks=[r['controls'].removeprefix('Formula: ').strip() for r in readings
             if r['heading']=='Check formula bar']
@@ -191,7 +192,7 @@ def handle(payload):
     if terminal_frames and readings and safe and not item.get('prior') and not result.get('partial'):
         choices = (grid_review.alternatives(tables['input'],terminal_frames,explicit)
                    or partial.alternatives(tables['input'],terminal_frames,explicit))
-        if check_bar and not confirmed_lookup(readings,choices):
+        if check_bar and not confirmed_formula(readings,choices):
             return checked(present(result))
         if not choices and not explicit and all(r['heading'] in ('','Review PivotTable') for r in readings):
             pivot = grid_review.pivot(tables['input'],terminal_frames[-1])

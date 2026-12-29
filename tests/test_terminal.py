@@ -10,10 +10,21 @@ class TestGate(unittest.TestCase):
     def test_lookup_needs_exact_formula(self):
         r=[dict(heading='Check formula bar',controls='Formula: =XLOOKUP(A2,B:B,C:C)')]
         match=([dict(operation='lookup')],'=XLOOKUP(A2,B:B,C:C) · verified')
-        self.assertTrue(bridge.confirmed_lookup(r,[match]))
-        self.assertFalse(bridge.confirmed_lookup(r,[match,match]))
+        self.assertTrue(bridge.confirmed_formula(r,[match]))
+        self.assertFalse(bridge.confirmed_formula(r,[match,match]))
         r[0]['controls']='Formula: =XLOOKUP(A2,B:B,D:D)'
-        self.assertFalse(bridge.confirmed_lookup(r,[match]))
+        self.assertFalse(bridge.confirmed_formula(r,[match]))
+
+    def test_arithmetic_needs_the_formula_on_screen(self):
+        read=lambda *formulas:[dict(heading='Check formula bar',controls='Formula: '+f) for f in formulas]
+        calc,sort=dict(operation='calculate'),dict(operation='sort')
+        choice=([calc,sort],'=B2-C2 · intermediate view confirmed · 31 visible rows matched')
+        self.assertTrue(bridge.confirmed_formula(read('=B2-C2','=B2-C2'),[choice]))
+        self.assertFalse(bridge.confirmed_formula(read('=B2-C2','=B2-D2'),[choice]))
+        self.assertFalse(bridge.confirmed_formula(read('=B2-C'),[choice]))
+        self.assertFalse(bridge.confirmed_formula(read('=B2-C2'),[([sort],'Row order · 31 visible rows matched')]))
+        self.assertFalse(bridge.confirmed_formula(read('=B2-C2'),[([calc,calc],choice[1])]))
+        self.assertFalse(bridge.confirmed_formula(read('=B2-C2'),[choice,choice]))
 
     def setUp(self):
         self.t=dict(columns=['City','Cost'],rows=[['A',7],['B',3]])
