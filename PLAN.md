@@ -121,4 +121,6 @@ Fixed afterwards on development data: an ID is matched by its digits when the re
 
 Lesson from both studies: a repair aimed at the misreads seen in one set did not help on the next. Prefer general checks, and measure before claiming a gain.
 
-Next: check the title of a new column more than once before using it. Trace the long worksheets that are still declined.
+Then, also on development data: a warning when frames disagree on a new title, an extra filter button is ignored, and long worksheets with a misread title row are read. Four declined recordings (070 of the third study, 020, 035 and 036 of the fourth) became correct. Cases 001, 017 and 121 stay declined because the hidden rows were never on screen. The page now asks for a recording that scrolls to them.
+
+Next: recordings made by people who did not work on Unsheet. A fifth scripted study would only be needed to score these changes.
