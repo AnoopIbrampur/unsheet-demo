@@ -89,6 +89,24 @@ def confirmed_formula(readings, choices):
     return bool(checks) and all(c.startswith('=') and detail.startswith(c+' ·') for c in checks)
 
 
+def unclear_title(steps):
+    """The title of a new column has nothing in the starting file to check it against, so the frames have to agree."""
+    if not any(s['operation'] in ('calculate','lookup') for s in steps):
+        return []
+    columns, seen = tables['input']['columns'], {}
+    for frame in terminal_frames:
+        found = grid_review.grid(frame, columns)
+        name = found[0] if found else (partial.view(frame, columns) or {}).get('name')
+        if name:
+            seen[name] = seen.get(name, 0) + 1
+    # A title that is still being typed is the start of the finished one.
+    names = [n for n in seen if not any(o != n and o.startswith(n) for o in seen)]
+    if len(names) < 2:
+        return []
+    names = sorted(names, key=lambda n: -seen[n])
+    return [f"The new column's title was read as {' and '.join(names[:3])} in different frames. Check the title in the result."]
+
+
 def hidden_sort(steps):
     """Removing duplicates can leave rows already in order, so a sort after it would change nothing on screen."""
     if not steps or steps[-1]['operation']!='drop_duplicates':
@@ -114,7 +132,7 @@ def grid_draft(readings, choice, guessed=0):
     obs = dict(timestamp_end=last['time'], evidence=detail, rows_after=len(output['rows']),
                step_count=len(steps), proposed_operation=steps[-1]['operation'])
     warnings=['Review the inferred rules before reuse. Other conditions may fit these rows.']
-    warnings += hidden_sort(steps)
+    warnings += unclear_title(steps) + hidden_sort(steps)
     return checked(json.dumps(dict(steps=steps, readings=readings, observations=[obs],
         warnings=warnings, gaps=[])), guessed)
 
@@ -166,7 +184,7 @@ def handle(payload):
         if 'file' in item:
             notes += [f"The recording never showed the exact {g['column']} cutoff. No row in this file depends on it."
                       for g in cutoffs]
-            notes += hidden_sort(workflow['steps'])
+            notes += unclear_title(workflow['steps']) + hidden_sort(workflow['steps'])
         result = engine.execute(reuse.excel(applied), source)
         output = result['output']
         with open('/export', 'wb') as csv:

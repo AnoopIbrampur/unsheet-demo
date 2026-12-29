@@ -36,6 +36,20 @@ class TestGate(unittest.TestCase):
     def check(self,frames):
         bridge.terminal_frames=frames
         return json.loads(bridge.checked(json.dumps(dict(steps=self.steps,warnings=[]))))
+    def test_title_read_two_ways(self):
+        def frame(title):
+            boxes=[dict(x=.05+i*.1,y=.2+j*.04,h=.02,w=.04,text=v,confidence=.95)
+                   for j,row in enumerate([['A','B','C','D'],['City','Cost','Tax',title],['A','7','1','6'],['B','3','2','1']]) for i,v in enumerate(row)]
+            return [b for b in boxes if b['text']]
+        bridge.tables={'input':dict(columns=['City','Cost','Tax'],rows=[['A',7,1],['B',3,2]])}
+        calc=[dict(operation='calculate',column='Initiat')]
+        bridge.terminal_frames=[frame(''),frame('Initial'),frame('Initiat'),frame('Initiat')]
+        note,=bridge.unclear_title(calc)
+        self.assertIn('Initiat and Initial',note)
+        self.assertEqual(bridge.unclear_title([dict(operation='sort')]),[])
+        bridge.terminal_frames=[frame(''),frame('Init'),frame('Initial'),frame('Initial')]
+        self.assertEqual(bridge.unclear_title(calc),[])
+
     def test_sort_that_the_recording_cannot_show(self):
         dedupe=[dict(operation='drop_duplicates',columns=['Team'])]
         rows=[['A',39,5,'Red'],['B',20,9,'Red'],['C',29,2,'Blue'],['D',11,7,'Green']]
