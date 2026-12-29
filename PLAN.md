@@ -113,4 +113,12 @@ A misread letter in a short category is now repaired when the rest of the row ag
 
 Readers 8f6878c (previous) and a11349b (new) were sealed with ten new subjects. Tables: 48/50 for both on benchmark-style cases, 47/60 against 48/60 on natural tasks, 14/24 for both on long worksheets. Both declined 10 of 10 random unsupported filters. On 10 look-alike filters the previous reader declined 1 and the new one all 10. The other fixes showed no gain on new subjects. Case 077 gave 2 wrong replacement sheets with both readers, because a sort after deduplication had no visible effect.
 
-Next: IDs such as WO123 and MI123, where O and I are read as digits. Correcting only the IDs in copies fixed 9 of 19 declines. Then trace the other 10. Decide how to warn about a step with no visible effect. Measure any fix on a new sealed set.
+### Fourth sealed study, 154 cases
+
+Readers a11349b (live) and a578095 (repairs O and I in IDs) were sealed with ten new subjects and random ID letters. Tables: 46/50 against 47/50 on benchmark-style cases, 47/60 for both on natural tasks, 17/24 for both on long worksheets, 5/9 for both on IDs with O or I. All 20 unsupported filters were declined by both. Case 029 gave the first wrong table on a sealed recording, a misspelled new title. Cases 008 and 055 left out a sort that had no visible effect.
+
+Fixed afterwards on development data: an ID is matched by its digits when the rest of the row agrees, and the hidden sort warning names the column and is repeated on new files.
+
+Lesson from both studies: a repair aimed at the misreads seen in one set did not help on the next. Prefer general checks, and measure before claiming a gain.
+
+Next: check the title of a new column more than once before using it. Trace the long worksheets that are still declined.

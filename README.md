@@ -37,18 +37,18 @@ The reader processes selected files in the browser. The static site serves its o
 
 ## What the tests show
 
-Three studies used new scripted Excel recordings. The cases, answers and scoring rules were fixed before recording. These are the results of the latest, with 154 recordings, for the previous version 8f6878c and this one, a11349b.
+Four studies used new scripted Excel recordings. The cases, answers and scoring rules were fixed before recording. Reader a11349b was measured in the last two, each with 154 recordings and ten new subjects.
 
-| Unseen recordings | 8f6878c | a11349b |
+| Unseen recordings, reader a11349b | Third study | Fourth study |
 | --- | ---: | ---: |
-| Similar to the earlier benchmark | 48/50 | **48/50** |
-| More natural tasks and new subjects | 47/60 | **48/60** |
-| Worksheets of 60 to 800 rows | 14/24 | **14/24** |
-| Unsupported filters built to look like a supported one | 1/10 declined | **10/10 declined** |
+| Similar to the earlier benchmark | 48/50 | 46/50 |
+| More natural tasks and new subjects | 48/60 | 47/60 |
+| Worksheets of 60 to 800 rows | 14/24 | 17/24 |
+| Unsupported filters declined | 20/20 | 20/20 |
 
-The other supported recordings were declined or needed a choice between rules. This version is safer with filters it does not support. It is not measurably better at the rest. Most of the declined recordings had IDs such as WO123 or MI123, where letters were read as digits.
+One supported recording gave a wrong table, because the title of a new column was misspelled. The others were declined or needed a choice between rules. A repair for misread IDs, tested in the fourth study, showed no gain on new recordings. This version adds a more general one that has not been measured on unseen recordings.
 
-Each short recording was then tried on three new spreadsheets. For supported rules that made 330 sheets. This version got 286 right, 51 of them after a cutoff answer. Another 42 gave no result. Two came out wrong, both from a recording where a sort had no visible effect and was left out of the rule. Check that the proposed steps match what you did.
+Each short recording was then tried on three new spreadsheets. For supported rules that made 330 sheets in each study. Two came out wrong in the third study and 8 in the fourth. Three of those had the misspelled title. The rest came from recordings where a sort changed nothing on screen and was left out of the rule. The reader now names the column when this could have happened, so check that the steps match what you did.
 
 An earlier score of 96/100 came from recordings used during development. All recordings are scripted, fictional and from one Mac. [See the methodology and limitations](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md).
 
