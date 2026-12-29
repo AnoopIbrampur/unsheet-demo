@@ -37,17 +37,17 @@ The reader processes selected files in the browser. The static site serves its o
 
 ## What the tests show
 
-The cases, answers and scoring rules were fixed before 138 new scripted Excel recordings were made. The updated reader (839cab1) gave one result for each.
+Two studies each used 138 new scripted Excel recordings. The cases, answers and scoring rules were fixed before recording. These are the results of the second, for the version before this one (839cab1) and this one (8f6878c).
 
-| Unseen recordings | Correct tables |
-| --- | ---: |
-| Similar to the earlier benchmark | **46/50** |
-| More natural tasks and new subjects | **42/60** |
-| Worksheets of 60 to 800 rows | **20/24** |
+| Unseen recordings | Before | Now |
+| --- | ---: | ---: |
+| Similar to the earlier benchmark | 45/50 | **46/50** |
+| More natural tasks and new subjects | 38/60 | **49/60** |
+| Worksheets of 60 to 800 rows | 14/24 | **16/24** |
 
-No recording produced a wrong table. The rest were declined or needed a choice between rules. The previous public reader (1dca057) scored the same 46/50 and 42/60, and 0/24 on the long worksheets.
+The rest were declined or needed a choice between rules. Only the gain on natural tasks is large enough that chance is an unlikely explanation.
 
-Each short recording was then tried on new spreadsheets, 220 ordinary ones and 110 built to expose a wrong rule. The previous reader returned 8 and 44 wrong tables. The updated reader returned none, and it asks for a filter cutoff when the recording could not settle it. Wrong tables remain possible.
+Each short recording was then tried on three new spreadsheets. For supported rules, none of the 330 came out wrong. One recording filtered on two departments, which the reader does not support. It proposed a fee limit that fit the recording by coincidence and gave wrong tables on two of three new files. Check that each proposed step names the column you used.
 
 An earlier score of 96/100 came from recordings used during development. All recordings are scripted, fictional and from one Mac. [See the methodology and limitations](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md).
 
