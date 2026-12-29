@@ -37,9 +37,9 @@ The reader processes selected files in the browser. The static site serves its o
 
 ## What the tests show
 
-Two studies each used 138 new scripted Excel recordings. The cases, answers and scoring rules were fixed before recording. These are the results of the second, for the version before this one (839cab1) and this one (8f6878c).
+Two studies each used 138 new scripted Excel recordings. The cases, answers and scoring rules were fixed before recording. These are the results of the second, for versions 839cab1 and 8f6878c. Later fixes have not been measured on unseen recordings.
 
-| Unseen recordings | Before | Now |
+| Unseen recordings | 839cab1 | 8f6878c |
 | --- | ---: | ---: |
 | Similar to the earlier benchmark | 45/50 | **46/50** |
 | More natural tasks and new subjects | 38/60 | **49/60** |
@@ -47,7 +47,7 @@ Two studies each used 138 new scripted Excel recordings. The cases, answers and 
 
 The rest were declined or needed a choice between rules. Only the gain on natural tasks is large enough that chance is an unlikely explanation.
 
-Each short recording was then tried on three new spreadsheets. For supported rules that made 330 sheets. The current reader got 285 right, 40 of them after a cutoff answer. The other 45 gave no result because the recording was declined or needed a choice. None came out wrong. One recording filtered on two departments, which the reader does not support. It proposed a fee limit that fit the recording by coincidence and gave wrong tables on two of three new files. Check that each proposed step names the column you used.
+Each short recording was then tried on three new spreadsheets. For supported rules that made 330 sheets. Version 8f6878c got 285 right, 40 of them after a cutoff answer. The other 45 gave no result because the recording was declined or needed a choice. None came out wrong. One recording filtered on two departments, which the reader does not support. It proposed a fee limit that fit the recording by coincidence and gave wrong tables on two of three new files. The reader now rejects a rule when Excel shows the active filter button on another column. It cannot always see the buttons, so check that each proposed step names the column you used.
 
 An earlier score of 96/100 came from recordings used during development. All recordings are scripted, fictional and from one Mac. [See the methodology and limitations](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md).
 
