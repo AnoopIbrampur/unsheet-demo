@@ -37,7 +37,7 @@ The reader processes selected files in the browser. The static site serves its o
 
 ## What the tests show
 
-The cases, answers and scoring rules were fixed before 138 new scripted Excel recordings were made. Each was read once.
+The cases, answers and scoring rules were fixed before 138 new scripted Excel recordings were made. The updated reader (839cab1) gave one result for each.
 
 | Unseen recordings | Correct tables |
 | --- | ---: |
@@ -45,7 +45,9 @@ The cases, answers and scoring rules were fixed before 138 new scripted Excel re
 | More natural tasks and new subjects | **42/60** |
 | Worksheets of 60 to 800 rows | **20/24** |
 
-No recording produced a wrong table. The rest were declined or needed a choice between rules. On 330 replacement spreadsheets for the short recordings, the reader got 228 right alone and 36 more after asking for a filter cutoff. It returned no wrong tables and gave no table for the other 66.
+No recording produced a wrong table. The rest were declined or needed a choice between rules. The previous public reader (1dca057) scored the same 46/50 and 42/60, and 0/24 on the long worksheets.
+
+Each short recording was then tried on new spreadsheets, 220 ordinary ones and 110 built to expose a wrong rule. The previous reader returned 8 and 44 wrong tables. The updated reader returned none, and it asks for a filter cutoff when the recording could not settle it. Wrong tables remain possible.
 
 An earlier score of 96/100 came from recordings used during development. All recordings are scripted, fictional and from one Mac. [See the methodology and limitations](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md).
 

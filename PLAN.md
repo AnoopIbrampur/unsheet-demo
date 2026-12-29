@@ -97,6 +97,6 @@ Revision 4dcf3b1 matched 96/100 previously examined recordings in a complete bro
 
 ### Sealed unseen study, 138 cases
 
-Readers 1dca057 (public) and 839cab1 (updated) were sealed with the cases, tools and rules before capture. Tables: 46/50 for both on benchmark-style cases, 42/60 for both on natural tasks with new subjects, 0/24 against 20/24 on worksheets of 60 to 800 rows. No wrong tables on recordings. Replacement sheets, 330: 52 wrong for the public reader, 0 for the updated reader. Two captures were interrupted before a clip was kept and recorded again. Private recordings stay outside Git in Unseen. The set is now development data.
+Readers 1dca057 (public) and 839cab1 (updated) were sealed with the cases, tools and rules before capture. Tables: 46/50 for both on benchmark-style cases, 42/60 for both on natural tasks with new subjects, 0/24 against 20/24 on worksheets of 60 to 800 rows. No wrong tables on recordings. Replacement sheets: the public reader returned 8 wrong tables on 220 ordinary sheets and 44 on 110 stress sheets, the updated reader none. Two captures were interrupted before a clip was kept and recorded again. Private recordings stay outside Git in Unseen. The set is now development data.
 
-Next: recover short sheets whose values are readable but joined to a neighbor (9 of 17 declines), then titles covered by a filter arrow. Measure any fix on a new sealed set.
+Next: trace which stage of grid_review.py rejects the 9 short-sheet declines with no detected misread. The cause is not established. The other 8 had a misread title or ID. Measure any fix on a new sealed set.
