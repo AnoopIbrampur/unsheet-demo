@@ -107,4 +107,10 @@ Readers 839cab1 (public) and 8f6878c (new) were sealed with ten new subjects. Ta
 
 Fixed afterwards on development data: filter buttons are read by shape and a rule on another column is rejected, the formula bar's expand arrow is left out of the formula, a filter seen before scrolling counts, and column letters have to appear in order, so toolbar buttons are not taken for them. Rereading 426 earlier recordings gave no worse result and no wrong table.
 
-Next: the misread letters in category cells (5 of 7 short declines, confirmed by correcting a copy). Then measure all of these on a new sealed set.
+A misread letter in a short category is now repaired when the rest of the row agrees.
+
+### Third sealed study, 154 cases
+
+Readers 8f6878c (previous) and a11349b (new) were sealed with ten new subjects. Tables: 48/50 for both on benchmark-style cases, 47/60 against 48/60 on natural tasks, 14/24 for both on long worksheets. Both declined 10 of 10 random unsupported filters. On 10 look-alike filters the previous reader declined 1 and the new one all 10. The other fixes showed no gain on new subjects. Case 077 gave 2 wrong replacement sheets with both readers, because a sort after deduplication had no visible effect.
+
+Next: IDs such as WO123 and MI123, where O and I are read as digits. Correcting only the IDs in copies fixed 9 of 19 declines. Then trace the other 10. Decide how to warn about a step with no visible effect. Measure any fix on a new sealed set.
