@@ -94,3 +94,9 @@ Reader 29b4286 had 49/100 exact tables and workflows, 51 refusals including two 
 ### Public release
 
 Revision 4dcf3b1 matched 96/100 previously examined recordings in a complete browser rerun. Cases 018, 035, 059 and 078 required confirmation. No incorrect tables were returned. The two new public sample videos are fictional grids paired with separate CSV inputs. Both passed release.cjs over loopback. The 100 private benchmark recordings stay outside Git.
+
+### Sealed unseen study, 138 cases
+
+Readers 1dca057 (public) and 839cab1 (updated) were sealed with the cases, tools and rules before capture. Tables: 46/50 for both on benchmark-style cases, 42/60 for both on natural tasks with new subjects, 0/24 against 20/24 on worksheets of 60 to 800 rows. No wrong tables on recordings. Replacement sheets, 330: 52 wrong for the public reader, 0 for the updated reader. Two captures were interrupted before a clip was kept and recorded again. Private recordings stay outside Git in Unseen. The set is now development data.
+
+Next: recover short sheets whose values are readable but joined to a neighbor (9 of 17 declines), then titles covered by a filter arrow. Measure any fix on a new sealed set.

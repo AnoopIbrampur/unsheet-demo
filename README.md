@@ -37,7 +37,17 @@ The reader processes selected files in the browser. The static site serves its o
 
 ## What the tests show
 
-On 100 previously unseen scripted Excel recordings, the frozen reader matched **49/100** workflows and tables. After development on those same recordings, the revised reader matched **96/100** and requested confirmation on four. Neither run produced a wrong table. The revised result measures performance on known examples. [See the methodology and limitations](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md).
+The cases, answers and scoring rules were fixed before 138 new scripted Excel recordings were made. Each was read once.
+
+| Unseen recordings | Correct tables |
+| --- | ---: |
+| Similar to the earlier benchmark | **46/50** |
+| More natural tasks and new subjects | **42/60** |
+| Worksheets of 60 to 800 rows | **20/24** |
+
+No recording produced a wrong table. The rest were declined or needed a choice between rules. On 330 replacement spreadsheets for the short recordings, the reader got 228 right alone and 36 more after asking for a filter cutoff. It returned no wrong tables and gave no table for the other 66.
+
+An earlier score of 96/100 came from recordings used during development. All recordings are scripted, fictional and from one Mac. [See the methodology and limitations](https://github.com/AnoopIbrampur/unsheet/blob/main/docs/recording-evaluation.md).
 
 ## Run locally
 
