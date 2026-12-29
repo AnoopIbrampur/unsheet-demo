@@ -36,6 +36,17 @@ class TestGate(unittest.TestCase):
     def check(self,frames):
         bridge.terminal_frames=frames
         return json.loads(bridge.checked(json.dumps(dict(steps=self.steps,warnings=[]))))
+    def test_sort_that_the_recording_cannot_show(self):
+        dedupe=[dict(operation='drop_duplicates',columns=['Team'])]
+        rows=[['A',39,5,'Red'],['B',20,9,'Red'],['C',29,2,'Blue'],['D',11,7,'Green']]
+        bridge.tables={'input':dict(columns=['ID','Shifts','Hours','Team'],rows=rows)}
+        note,=bridge.hidden_sort(dedupe)
+        self.assertIn('by ID or Shifts.',note)
+        self.assertEqual(bridge.hidden_sort(dedupe+[dict(operation='sort',columns=['Shifts'],descending=True)]),[])
+        bridge.tables['input']['rows']=[['B',20,5,'Red'],['A',39,9,'Blue'],['C',11,7,'Green']]
+        bridge.tables['input']['rows'][2][2]=6
+        self.assertEqual(bridge.hidden_sort(dedupe),[])
+
     def test_exec_disabled_on_conflict(self):
         self.assertFalse(self.check([self.a,self.b,self.b,self.a])['steps'])
         with self.assertRaisesRegex(ValueError,'No verified'): bridge.handle('{"run":true}')

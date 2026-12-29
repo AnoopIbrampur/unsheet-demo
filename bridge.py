@@ -89,6 +89,21 @@ def confirmed_formula(readings, choices):
     return bool(checks) and all(c.startswith('=') and detail.startswith(c+' ·') for c in checks)
 
 
+def hidden_sort(steps):
+    """Removing duplicates can leave rows already in order, so a sort after it would change nothing on screen."""
+    if not steps or steps[-1]['operation']!='drop_duplicates':
+        return []
+    output = grid_review.simulate(tables['input'], steps)
+    names = [c for c in output['columns'] if any(
+        (grid_review.simulate(output, [dict(operation='sort',columns=[c],descending=d)]) or {}).get('rows')==output['rows']
+        for d in (False,True))] if output else []
+    if not names:
+        return []
+    names = names[0] if len(names)==1 else ', '.join(names[:-1])+' or '+names[-1]
+    return [f"After removing duplicates, the rows in the recording were already in order by {names}. "
+            "If you also sorted them, the recording could not show it and these steps leave it out."]
+
+
 def grid_draft(readings, choice, guessed=0):
     global workflow
     steps, detail = choice
@@ -99,8 +114,7 @@ def grid_draft(readings, choice, guessed=0):
     obs = dict(timestamp_end=last['time'], evidence=detail, rows_after=len(output['rows']),
                step_count=len(steps), proposed_operation=steps[-1]['operation'])
     warnings=['Review the inferred rules before reuse. Other conditions may fit these rows.']
-    if steps[-1]['operation']=='drop_duplicates':
-        warnings.append('A later sort that left the rows in the same order cannot be verified. Check the desired order before reuse.')
+    warnings += hidden_sort(steps)
     return checked(json.dumps(dict(steps=steps, readings=readings, observations=[obs],
         warnings=warnings, gaps=[])), guessed)
 
@@ -152,6 +166,7 @@ def handle(payload):
         if 'file' in item:
             notes += [f"The recording never showed the exact {g['column']} cutoff. No row in this file depends on it."
                       for g in cutoffs]
+            notes += hidden_sort(workflow['steps'])
         result = engine.execute(reuse.excel(applied), source)
         output = result['output']
         with open('/export', 'wb') as csv:
