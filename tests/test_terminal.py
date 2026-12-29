@@ -1,5 +1,6 @@
 import json,unittest
 import bridge
+from unittest.mock import patch
 from unsheet import grid_review as grid
 def sheet(rows):
     return [dict(x=.05+i*.1,y=.2+j*.04,h=.02,w=.04,text=v,confidence=.95)
@@ -62,6 +63,31 @@ class TestGate(unittest.TestCase):
         self.assertEqual(bridge.workflow['steps'][0]['value'],112)
         out=json.loads(bridge.handle('{"cutoff":{"step":0,"operator":"greater_than_or_equal","value":100}}'))
         self.assertEqual((out['steps'][0]['value'],out['cutoffs']),(100,[]))
+    def test_settled_formula_leaves_room_for_the_next_step(self):
+        # The headers scrolled away after the formula was read, then a filter was applied.
+        rows=[['A',5,2],['B',9,1],['C',3,7],['D',8,8]]
+        self.t=dict(columns=['City','Cost','Tax'],rows=rows)
+        bridge.tables={'input':self.t}
+        def grid_of(names,rows):
+            return [dict(x=.05+i*.1,y=.2+j*.04,h=.02,w=.04,text=str(v),confidence=.95)
+                    for j,row in enumerate([['A','B','C','D'][:len(names)],names,*rows]) for i,v in enumerate(row)]
+        full=['City','Cost','Tax','Total']
+        after=[r+[r[1]+r[2]] for r in rows]
+        kept=[r for r in after if r[3]>=10]
+        frames=[grid_of(full[:3],rows),grid_of(full,after),grid_of(full,kept),grid_of(full,kept)]
+        calc=dict(operation='calculate',column='Total',expression='col("Cost") + col("Tax")')
+        def read(workflow):
+            readings=[dict(time=t,heading=h,subtitle='',controls=c) for t,h,c in
+                      [(0,'',''),(1,'Calculated column','=B2+C2'),(2,'Check formula bar','=B2+C2'),(3,'Check formula bar','=B2+C2')]]
+            result=dict(readings=readings,observations=[],ambiguities=[],workflow=workflow)
+            item=dict(duration=3,frames=[dict(time=t,image=str(t)) for t in range(4)],cache={str(i):f for i,f in enumerate(frames)})
+            with patch.object(bridge.local_vision,'review',return_value=result):
+                return json.loads(bridge.handle(json.dumps(item)))
+        done=read(grid.flow(self.t['columns'],[calc]))
+        self.assertEqual([s['operation'] for s in done['steps']],['calculate','filter'])
+        # While any formula reading is unresolved there is no explicit workflow, and nothing can run.
+        self.assertFalse(read(None)['steps'])
+
     def test_controls_already_read_are_not_questioned(self):
         self.cutoff()
         steps=bridge.workflow['steps']

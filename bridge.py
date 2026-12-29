@@ -185,7 +185,8 @@ def handle(payload):
         result = local_vision.propose(meta, tables, merged)
     readings = result['readings']
     explicit = (result.get('workflow') or {}).get('steps')
-    check_bar = any(r['heading']=='Check formula bar' for r in readings)
+    # An unresolved formula reading always blocks the explicit steps.
+    check_bar = not explicit and any(r['heading']=='Check formula bar' for r in readings)
     safe = all(r['heading'] in ('', 'Review PivotTable', 'Calculated column', 'Check formula bar') for r in readings)
     if terminal_frames and readings and safe and not item.get('prior') and not result.get('partial'):
         choices = (grid_review.alternatives(tables['input'],terminal_frames,explicit)
