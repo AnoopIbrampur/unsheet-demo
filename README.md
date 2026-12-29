@@ -18,7 +18,11 @@
 
 Choose **Use your own** and select an MP4 or MOV plus the starting CSV or XLSX. The reader uses the first worksheet and accepts spreadsheets up to 20 MiB. H.264 MP4 is the safest choice for playback.
 
-Keep the headers, formula bar and complete table visible. Pause on the untouched input and again on the final result. Small, fully visible tables work best. Review ambiguous rules before applying them to a new file.
+Keep the headers and formula bar visible. Pause on the untouched input and again on the final result. A table that fits on screen gives the strongest check.
+
+A longer worksheet also works when Excel's row numbers are visible. The reader runs a rule on your whole file, then compares every visible row by its row number. It tells you how many result rows it saw. It cannot check rows that never appeared, so look over the rest before relying on it.
+
+A recording often cannot show the exact cutoff of a filter. If the last hidden row has 97 and the first kept row has 112, any cutoff between them fits. The reader asks you when a row in a new file falls in that gap. Choose the rule yourself when it offers more than one.
 
 ## How it works
 
