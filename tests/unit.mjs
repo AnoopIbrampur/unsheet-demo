@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {boxes} from '../boxes.mjs';
+import {columnStrip,filterButtons} from '../filters.mjs';
 import {review,stage} from '../pipeline.mjs';
 
 test('top-left coordinates, rotated polygons and literal formula text',()=>{
@@ -42,4 +43,28 @@ test('timeout names its stage and cancellation interrupts a pending worker',asyn
   const task=stage(ctrl.signal,'Recognition',pending);
   ctrl.abort();
   await assert.rejects(task,{name:'AbortError'});
+});
+
+const letter=(text,x,y)=>({text,x,y,w:.01,h:.02,confidence:1});
+test('toolbar letters are not the row of column letters',()=>{
+  const toolbar=[letter('B',.1,.1),letter('A',.2,.1),letter('A',.23,.1),letter('D',.4,.1)];
+  assert.equal(columnStrip(toolbar),null);
+  const strip=[letter('A',.05,.25),letter('B',.15,.25),letter('D',.35,.25)];
+  assert.equal(columnStrip([...toolbar,...strip]).y,.25);
+  // One misread letter does not hide the strip.
+  assert.equal(columnStrip([...toolbar,...strip,letter('A',.45,.25),letter('G',.6,.25)]).y,.25);
+});
+test('a funnel marks the filtered column and a triangle does not',()=>{
+  const width=1000,height=600,data=new Uint8ClampedArray(width*height*4).fill(255);
+  const paint=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)data.fill(v,4*(j*width+i),4*(j*width+i)+3)};
+  paint(0,140,width,20,20);                               // Column strip
+  const triangle=x=>[7,5,3,1].forEach((n,i)=>paint(x-(n>>1),168+i,n,1,110));
+  const funnel=x=>{[7,5,3].forEach((n,i)=>paint(x-(n>>1),166+i,n,1,110));paint(x,169,1,4,110)};
+  triangle(190);funnel(290);triangle(390);
+  paint(120,166,8,8,20);                                  // Black title text
+  const lines=[letter('A',.145,.24),letter('B',.245,.24),letter('C',.345,.24),
+    ...[1,2,3,4].map(i=>({...letter('K'+i,.03,.27+i*.03),h:.02}))];
+  assert.equal(filterButtons({data,width,height},lines),'010');
+  assert.equal(filterButtons({data:new Uint8ClampedArray(data.length).fill(255),width,height},lines),'');
+  assert.equal(filterButtons({data,width,height},[]),'');
 });

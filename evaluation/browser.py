@@ -18,7 +18,7 @@ def serve():
         site.mkdir()
         for file in ['engine','vendor','samples','index.html','mark.svg','bridge.py',
                      'style.css','reader.css','reader.js','reader.worker.js','ocr.worker.js',
-                     'pipeline.mjs','boxes.mjs']:
+                     'pipeline.mjs','boxes.mjs','filters.mjs']:
             (site/file).symlink_to(ROOT/file)
         with ThreadingHTTPServer(('127.0.0.1',0),lambda *a: Static(*a,directory=temp)) as server:
             threading.Thread(target=server.serve_forever,daemon=True).start()

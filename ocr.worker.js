@@ -1,5 +1,6 @@
 import { PaddleOCR } from './vendor/official.mjs';
 import { boxes } from './boxes.mjs';
+import { columnStrip, filterButtons } from './filters.mjs';
 
 const asset = path => new URL('./vendor/' + path, import.meta.url).href;
 let ocr;
@@ -82,9 +83,10 @@ self.onmessage = async ({data}) => {
 async function refine(canvas,lines,predict) {
   const {width:w,height:h}=canvas;
   const center=b=>b.y+b.h/2;
-  const letters=lines.filter(b=>/^[A-H]$/.test(b.text)&&b.y<.45);
-  const strip=letters.find(b=>letters.filter(a=>Math.abs(center(a)-center(b))<.01).length>=3);
+  const strip=columnStrip(lines);
   if(!strip)return;
+  const buttons=filterButtons(canvas.getContext('2d').getImageData(0,0,w,h),lines);
+  if(buttons)strip.filters=buttons;
   const top=center(strip);
   for(const b of lines){
     if(center(b)>top+.015 && center(b)<top+.052 && b.text.length===1 && b.x>.05
