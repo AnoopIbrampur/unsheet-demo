@@ -1,5 +1,5 @@
 {
-  "commit": "24a1afba4c717ce327646b3106399f8e08b8d1df",
+  "commit": "a632f9003d3b0a9bfbd5f1e11a362f4b8cf9d748",
   "files": {
     "engine/unsheet/__init__.py": {
       "source": "unsheet/__init__.py",
@@ -59,7 +59,7 @@
     },
     "engine/unsheet/partial.py": {
       "source": "unsheet/partial.py",
-      "sha256": "87f11ca756d5aa458a216857acf3c2e87a9ef7412b14b64de8ff73747cf6694b"
+      "sha256": "734b4ca9093758f0ccaab1a0e89cddbfd99d2f0924acd8ed7704c5657ea0900f"
     },
     "engine/unsheet/reuse.py": {
       "source": "unsheet/reuse.py",
